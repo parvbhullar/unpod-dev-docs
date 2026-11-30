@@ -96,6 +96,8 @@ asyncio.run(main())
 | `background_sound` | `BackgroundSound \| str \| None` | `None` | Ambience room - see [Configure an agent](/agent-sdk/agent-settings#background-sound) |
 | `background_sound_enabled` | `bool \| None` | `None` | Ambience on/off |
 | `background_sound_volume` | `float \| None` | `None` | Ambience gain, 0.0-1.0 |
+| `thinking_sound` | `ThinkingSound \| str \| None` | `None` | Clip played while the agent thinks - see [Configure an agent](/agent-sdk/agent-settings#thinking-sound) |
+| `thinking_sound_volume` | `float \| None` | `None` | Thinking-sound gain, 0.0-1.0 (unset = platform level `0.6`) |
 | `noise_cancellation` | `NoiseCancellation \| str \| None` | `None` | Caller-audio canceller - see [Configure an agent](/agent-sdk/agent-settings#noise-cancellation) |
 | `tools` | `ToolsConfig \| dict \| None` | `None` | Platform-tool config (handover, voicemail) - see [Agent tools](/agent-sdk/agent-tools) |
 
