@@ -113,3 +113,17 @@ Docs updated to match the Python SDK (`unpod` 0.5.0) and the QA report
 ## Not changed
 
 - `playbook/developer-setup.mdx` still references `api.unpod.ai`. That is the harness's speech-service host, and the correct host could not be confirmed.
+
+## Thinking sound
+
+Docs for the SDK's `thinking_sound` / `thinking_sound_volume` arguments and the
+`ThinkingSound` enum.
+
+- `agent-sdk/agent-settings.mdx`: new "Thinking sound" section (presets,
+  volume, how to turn it off, how it relates to the background sound); the
+  read example prints it; added to the table of every `update()` argument
+- `speech-stack/agents.mdx`: both arguments added to the `agents.voice.create()`
+  parameter table
+- `agent-sdk/agent-quickstart.mdx`, `agent-sdk/agent-tools.mdx`,
+  `agent-sdk/domain-dictionaries.mdx`: "Configure an agent" cards mention
+  thinking sound

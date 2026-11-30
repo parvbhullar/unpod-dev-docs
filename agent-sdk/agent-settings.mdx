@@ -1,7 +1,7 @@
 ---
 title: 'Configure an Agent'
 icon: 'sliders-horizontal'
-description: 'Change an existing agent with one call - voice, phone number, background sound, noise cancellation, muting, limits, and model.'
+description: 'Change an existing agent with one call - voice, phone number, background sound, thinking sound, noise cancellation, muting, limits, and model.'
 ---
 
 Every setting on this page goes through one method:
@@ -41,6 +41,8 @@ async def main() -> None:
         print(f"background_sound   = {agent.background_sound} "
               f"(enabled={agent.background_sound_enabled}, "
               f"volume={agent.background_sound_volume})")
+        print(f"thinking_sound     = {agent.thinking_sound} "
+              f"(volume={agent.thinking_sound_volume})")
         print(f"noise_cancellation = {agent.noise_cancellation}")
         for v in agent.voices:
             print(f"voice              = {v.voice_profile_name} (default={v.is_default})")
@@ -211,6 +213,71 @@ await client.agents.update("my-support", background_sound_enabled=False)
 
 ---
 
+## Thinking sound
+
+A thinking sound fills the pause between the caller finishing and the agent
+replying, so a slow answer does not sound like a dropped line. It starts when
+the caller's turn reaches the agent's brain and stops the moment the agent
+starts speaking - a filler like "one moment" counts as speaking. If the caller
+talks over it, it stops too.
+
+```python thinking_sound.py
+import asyncio
+from unpod import AsyncClient, ThinkingSound
+
+async def main() -> None:
+    async with AsyncClient() as client:
+        agent = await client.agents.update(
+            "my-support",
+            thinking_sound=ThinkingSound.keyboard_typing,   # or "keyboard_typing"
+            thinking_sound_volume=0.6,                      # 0.0 - 1.0
+        )
+        print(agent.thinking_sound, agent.thinking_sound_volume)
+
+asyncio.run(main())
+```
+
+```text Output
+keyboard_typing 0.6
+```
+
+| Argument | Values | Notes |
+|---|---|---|
+| `thinking_sound` | `keyboard_typing`, `realistic_office`, `busy_call_center`, `none` | Off unless you set it. Any other value is rejected |
+| `thinking_sound_volume` | `0.0` to `1.0` | A gain, **not** a percentage - `60` raises `ValueError`. Unset uses the platform level (`0.6`) |
+
+| Preset | Sounds like |
+|---|---|
+| `keyboard_typing` | Someone typing on a keyboard |
+| `realistic_office` | A short burst of office activity |
+| `busy_call_center` | A short burst of call-centre chatter |
+
+Each turn plays one clip, picked at random from the preset, once. Every clip
+is levelled to the same loudness, so one volume sounds about equally loud
+whichever preset you pick.
+
+The thinking sound is separate from the [background sound](#background-sound):
+it plays **over** the ambience, never instead of it, and works with the
+ambience off. Turning the background sound off does not turn the thinking
+sound off.
+
+There is no separate on/off switch - the preset is the switch. To turn it
+**off**:
+
+```python
+await client.agents.update("my-support", thinking_sound=ThinkingSound.none)
+```
+
+<Tip>
+Keep the volume at or below the default `0.6` for a quiet office feel. A
+loud clip can mask the start of the agent's reply.
+</Tip>
+
+You can also set both arguments when you create the agent with
+`client.agents.voice.create(...)`.
+
+---
+
 ## Noise cancellation
 
 Noise cancellation cleans up the **caller's** audio before the agent hears
@@ -368,6 +435,8 @@ SDK.
 | `background_sound` | `BackgroundSound` / `str` | Ambience room |
 | `background_sound_enabled` | `bool` | Ambience on/off |
 | `background_sound_volume` | `float` | Ambience level, 0.0-1.0 |
+| `thinking_sound` | `ThinkingSound` / `str` | Clip played while the agent thinks; `none` turns it off |
+| `thinking_sound_volume` | `float` | Thinking-sound level, 0.0-1.0 |
 | `noise_cancellation` | `NoiseCancellation` / `str` | Caller-audio canceller |
 | `mute_until_first_bot_complete` | `bool` | Mute caller during the first reply |
 | `first_speaker` | `"agent"` / `"user"` | Who opens the call |
