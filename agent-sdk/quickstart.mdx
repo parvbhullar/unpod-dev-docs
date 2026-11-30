@@ -104,7 +104,9 @@ What it does:
 3. **`telephony.numbers.list()`** - find a number with `status="not_assigned"`.
 4. **`agents.numbers.attach()`** - route that number to the `agent_id`.
 
-If step 3 finds nothing, provision a number from the dashboard first.
+If step 3 finds nothing, provision a number from the dashboard first. A number you
+already use with the Telephony APIs is `assigned`, not free: see
+[Put an Agent on Your Number](/telephony/apis/agent-on-number) to move it.
 
 <Accordion title="Bringing your own number instead">
 BYON numbers arrive over a trunk you register once, then sync into your account:

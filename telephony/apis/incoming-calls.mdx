@@ -30,13 +30,18 @@ JSON you reply with.
 | Your number | Answered by | Set up with |
 | --- | --- | --- |
 | Unpod number | Your app | The number's answer URL ([below](#point-your-number-at-your-app)) |
-| Unpod number | An Unpod AI agent | [`numbers.attach(number, agent_id=…)`](/telephony/apis/numbers) - no code to host |
+| Unpod number | An Unpod AI agent | [Put an Agent on Your Number](/telephony/apis/agent-on-number) - no code to host |
 | Your carrier's number | Your app or an agent | [SIP Trunking](/telephony/quickstart), then each number's inbound config ([below](#for-a-whole-sip-trunk)) |
 
 For your app to answer, attach the number with `attach_type="human_call"` (see the
-[Quick Start](/telephony/apis/quickstart#make-your-first-call)). If a number attached to an
-AI agent also has an answer URL, the verbs you reply with run instead of the agent. Reply
-with an empty body or `<Response/>` to let the agent answer.
+[Quick Start](/telephony/apis/quickstart#make-your-first-call)).
+
+### When the number is on an agent
+
+If a number attached to an AI agent also has an answer URL, the verbs you reply with run
+instead of the agent. Reply with an empty body or `<Response/>` to let the agent answer.
+To move a number from your app to an agent, see
+[Put an Agent on Your Number](/telephony/apis/agent-on-number).
 
 ## Point your number at your app
 

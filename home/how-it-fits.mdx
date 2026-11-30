@@ -6,6 +6,7 @@ description: 'How Unpod fits together: the architecture, talk / remember / act, 
 
 import VoiceStack from '/snippets/voice-stack.mdx';
 import Architecture from '/snippets/architecture.mdx';
+import CallChain from '/snippets/call-chain.mdx';
 
 **Unpod is the agentic backend for conversational AI.** Apps that talk,
 remember and act: voice, messaging, agents and workflows in one SDK, on a
@@ -89,6 +90,26 @@ third-party model, over whichever surface fits your stack:
 
 Not sure which? See the [Introduction](/home/overview).
 
+## The call chain
+
+Every phone call passes through four stages. At each one, either Unpod runs it or you do.
+
+<CallChain />
+
+### Paths through the chain
+
+| Path | 1 Telephony | 2 Connect | 3 Voice agent | 4 LLM agent | Start here |
+|---|---|---|---|---|---|
+| Unpod agent, hosted brain | Unpod | Attach | Unpod | Unpod: `Prompt` or `Playbook` | [Quickstart](/agent-sdk/agent-quickstart) |
+| Unpod agent, your brain | Unpod | Attach | Unpod | You: `Runner` or [`Endpoint`](/speech-stack/agents) | [Run Your Own Brain](/agent-sdk/quickstart) |
+| Your own voice bot | Unpod | Streaming | You | You | [Audio Streaming](/telephony/apis/audio-streaming) |
+| A voice platform | Unpod | SIP trunk | The platform | The platform | [Integrations](/telephony/integrations/overview) |
+| Your app, no agent | Unpod | - | - | - | [Telephony Quick Start](/telephony/apis/quickstart) |
+
+Already have a number from the Telephony APIs?
+[Put an Agent on Your Number](/telephony/apis/agent-on-number) moves it onto the first two
+paths.
+
 ## One call, end to end
 
 A single inbound call, end to end - the Talk layer's voice path, as the
@@ -106,7 +127,9 @@ Your reply text crosses back over the Bridge, Unpod synthesises it (TTS), and
 the caller hears it. SuperDialog is one option for the brain - powerful, but
 optional.
 
-You own everything from the AgentRunner down. Everything above it is managed.
+That is the `Runner` path: you own everything from the AgentRunner down, and
+everything above it is managed. With a hosted brain (`Prompt`, `Playbook`) or an
+`Endpoint`, the same text goes to that brain and there is no AgentRunner to run.
 On the spine, the whole call is one interaction: it belongs to a conversation,
 resolves to an entity, and reports a structured outcome when it ends.
 
