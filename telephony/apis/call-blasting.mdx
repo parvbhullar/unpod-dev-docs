@@ -32,7 +32,10 @@ Say it in Unpod's default voice with `<Speak>`, or play a recording with `<Play>
 ```
 </CodeGroup>
 
-Leave out `voice` and `language` on `<Speak>`: Unpod has one default voice and uses it.
+Leave out `voice` on `<Speak>`: Unpod has one default voice and uses it. For a message in
+an Indian language, add `language`, for example `<Speak language="hi-IN">`. See
+[Speak in Indian languages](/telephony/apis/call-control#speak-in-indian-languages) for
+every code.
 
 Save either one as `blast.xml`. The audio file is a public https MP3 or WAV, given as the
 text of `<Play>`. `<Hangup/>` is optional: Unpod hangs up when the last verb finishes. For

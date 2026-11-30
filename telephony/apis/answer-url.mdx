@@ -136,7 +136,10 @@ carry the `HangupCause` `End Of XML Instructions` (an explicit `<Hangup>` doesn'
 `<Dial>` ends, the next verb runs. A reply can be at most 64 KB with 32 verbs, and 4096 characters in each
 `<Speak>`. Every audio URL must be public https.
 
-`<Speak>` uses one default voice, so you can leave out `voice` and `language`.
+`<Speak>` uses one default voice, so you can leave out `voice`. Set `language` (for
+example `<Speak language="hi-IN">`) when you know the language of the text; without it,
+the language is taken from the text. For the 11 supported languages and how the language is
+chosen, see [Speak in Indian languages](/telephony/apis/call-control#speak-in-indian-languages).
 
 Whether a call is recorded follows the recording policy (set by the Unpod team);
 `record=True` on `create` turns recording on for that call (see
