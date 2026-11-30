@@ -108,12 +108,95 @@ curl -s -X POST "https://unpod.dev/api/v2/platform/sbc/v1/calls/$CALL_ID/speak" 
 | --- | --- |
 | `play_audio(call_id, *, url, leg_id, loop, length, mix, interrupt_on_dtmf)` → `PlayResult` | `url` is a public https MP3 or WAV. `loop` is a `bool` or an `int`: `True` or `0` plays until stopped, `3` plays three times; default `false` (once). `length` stops the play after that many seconds (at least 1). `interrupt_on_dtmf` defaults to `false`. `mix` (default `true`) plays the file over the call audio on the leg you dialed (`callee`) of a call you started with `create`; on any other leg the file replaces that leg's audio. Answers `202` with a `play_id`. The SDK also accepts `file=`, but the API rejects it with `400 bad_request`: use `url` |
 | `stop_audio(call_id, *, leg_id, play_id)` | Stops one play, one leg's audio, or both omitted, all audio on the call. `202` even if nothing was playing |
-| `speak(call_id, text, *, voice, language, leg_id, loop)` → `PlayResult` | Text-to-speech, 1-1000 characters. `voice` and `language` default to the number's [`tts_voice` / `tts_language`](/telephony/apis/incoming-calls#inboundconfig-fields). Answers `202` with a `play_id` |
+| `speak(call_id, text, *, voice, language, leg_id, loop)` → `PlayResult` | Text-to-speech, 1-1000 characters. `voice` and `language` default to the number's [`tts_voice` / `tts_language`](/telephony/apis/incoming-calls#inboundconfig-fields). For `language` codes, see [Speak in Indian languages](#speak-in-indian-languages). Answers `202` with a `play_id` |
 
 `leg_id` is the `leg_id` from `create`, `add_participant` or an event (or `caller` /
 `callee`); omit it to play to everyone on the call. Each leg gets `PlayStarted` / `PlayStopped` events with the same
 `play_id`. `speak` answers `503 tts_unavailable` when speech can't be made (the call
 carries on) and `429 rate_limited` when your org sends too many at once.
+
+### Speak in Indian languages
+
+`speak` reads text aloud in 11 languages. Pass the language with the
+**`language`** parameter. Codes are case-insensitive: `hi`, `hi-IN`, `HI_in` and
+`hin` all mean Hindi.
+
+<CodeGroup>
+```python Python
+calls.speak(call_id, "आपका OTP 4729 है।", language="hi-IN")        # Hindi
+calls.speak(call_id, "तुमचा OTP 4729 आहे.", language="mr-IN")      # Marathi
+calls.speak(call_id, "உங்கள் OTP 4729.", language="ta-IN")         # Tamil
+calls.speak(call_id, "Your OTP is 4729.", language="en-IN")        # English
+```
+
+```bash cURL
+curl -s -X POST "https://unpod.dev/api/v2/platform/sbc/v1/calls/$CALL_ID/speak" \
+  -H "Authorization: Token $UNPOD_PLATFORM_TOKEN" -H "Org-Handle: $UNPOD_ORG_HANDLE" \
+  -H "Content-Type: application/json" \
+  -d '{"text": "आपका OTP 4729 है।", "language": "hi-IN"}'
+```
+
+```xml Answer XML
+<Response>
+    <Speak language="hi-IN">आपका OTP 4729 है।</Speak>
+</Response>
+```
+
+```json Answer JSON
+{"actions": [{"type": "speak", "text": "आपका OTP 4729 है।", "language": "hi-IN"}]}
+```
+</CodeGroup>
+
+The same codes and rules apply everywhere Unpod speaks text: the `speak` call action,
+`<Speak>` in [answer XML](/telephony/apis/answer-url), and the `speak` action in answer JSON.
+
+| Language | Code to send | Also accepted | Script | Detected automatically if omitted |
+| --- | --- | --- | --- | --- |
+| Hindi | `hi-IN` | `hi`, `hin` | Devanagari | ✅ The default for Devanagari |
+| Marathi | `mr-IN` | `mr`, `mar` | Devanagari | ✅ From Marathi words (आहे, तुमचा, -साठी, ळ, ...). Pass `mr-IN` for very short text |
+| English | `en-IN` | `en`, `eng`, `en-US`, `en-GB` | Latin | ✅ |
+| Bengali | `bn-IN` | `bn`, `ben` | Bengali | ✅ |
+| Gujarati | `gu-IN` | `gu`, `guj` | Gujarati | ✅ |
+| Kannada | `kn-IN` | `kn`, `kan` | Kannada | ✅ |
+| Malayalam | `ml-IN` | `ml`, `mal` | Malayalam | ✅ |
+| Odia | `or-IN` | `or`, `ori`, `ory`, `od` | Odia | ✅ |
+| Punjabi | `pa-IN` | `pa`, `pan` | Gurmukhi | ✅ |
+| Tamil | `ta-IN` | `ta`, `tam` | Tamil | ✅ |
+| Telugu | `te-IN` | `te`, `tel` | Telugu | ✅ |
+
+<Tip>
+Send the `xx-IN` code whenever you know the language. With no code, the
+language is taken from the text.
+</Tip>
+
+#### How the language is chosen
+
+1. **The script of the text wins when it contradicts the code.** Hindi text
+   sent with `en-IN` (the default) is spoken in Hindi, and English text sent
+   with `hi-IN` is spoken in English.
+2. **Devanagari text: Hindi or Marathi.** An explicit `hi-IN` or `mr-IN` is
+   always respected. Without one, the words decide: Marathi words (आहे, आहेत,
+   नाही, तुमचा/तुमची, आम्ही, आणि, -साठी, -मध्ये, -च्या, ळ, ...) give Marathi;
+   anything else is Hindi.
+3. **Text with no letters** (for example only `4729`) keeps the code you sent,
+   or uses Hindi if you sent none.
+4. **Mixed text:** an Indian script wins over Latin words, so
+   "आपका OTP 4729 है" is spoken in Hindi.
+
+| You send | Spoken in |
+| --- | --- |
+| `"आपका OTP 4729 है"`, no code | Hindi |
+| `"आपका OTP 4729 है"`, `language="en-IN"` | Hindi (the script wins) |
+| `"Your OTP is 4729"`, `language="hi-IN"` | English (the script wins) |
+| `"तुमचा OTP 4729 आहे"`, no code | Marathi (Marathi words) |
+| `"नमस्ते"`, `language="mr-IN"` | Marathi (explicit code respected) |
+| `"4729"`, `language="ta-IN"` | Tamil |
+| `"4729"`, no code | Hindi |
+
+<Note>
+For short Marathi text (a word or two), always pass `mr-IN`: there may not be
+enough Marathi words to tell it apart from Hindi.
+</Note>
 
 ## Transfer
 
