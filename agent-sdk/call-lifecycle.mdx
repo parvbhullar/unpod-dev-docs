@@ -5,7 +5,7 @@ description: 'How a call flows end to end, every state it moves through, voicema
 ---
 
 Every call - whether you start it or a caller rings in - ends up the same way:
-a Unpod media worker and the caller are the two participants in a LiveKit room,
+a Unpod media worker and the caller are the two participants in a room,
 and the worker bridges the audio while streaming transcripts to your
 `AgentRunner` over a separate text-only bridge. Your dialog brain never joins the
 room or touches audio. This page traces both directions, the states a call moves
@@ -97,13 +97,13 @@ concurrency limit.
 <div className="ud" role="img" aria-label="Outbound call sequence: your backend calls calls.create, the Unpod API returns 201 pending and enqueues the call, the queue checks per-account concurrency, then creates a room and dials the number; a media worker bridges the call and your AgentRunner connects over text, receives caller transcripts and returns reply text that Unpod synthesizes to speech.">
   <div className="ud__title">Outbound call, step by step</div>
   <ol className="ud-seq">
-    <li><div className="ud-seq__who"><span className="ud-chip is-you">Your backend</span>→<span className="ud-chip">Unpod API</span></div><div className="ud-seq__t"><code>calls.create(pipe_id, to_number)</code></div></li>
+    <li><div className="ud-seq__who"><span className="ud-chip is-you">Your backend</span>→<span className="ud-chip">Unpod API</span></div><div className="ud-seq__t"><code>calls.create(agent_id, to_number)</code></div></li>
     <li><div className="ud-seq__who"><span className="ud-chip">Unpod API</span>→<span className="ud-chip is-you">Your backend</span></div><div className="ud-seq__t"><code>201</code> with <code>status: pending</code>, right away.</div></li>
     <li><div className="ud-seq__who"><span className="ud-chip">Unpod API</span>→<span className="ud-chip">Queue</span></div><div className="ud-seq__t">Enqueues the call. The queue checks your per-account concurrency.</div></li>
-    <li><div className="ud-seq__who"><span className="ud-chip">Queue</span>→<span className="ud-chip">LiveKit + SIP</span></div><div className="ud-seq__t">Creates a room and dials <code>to_number</code>.</div></li>
-    <li><div className="ud-seq__who"><span className="ud-chip">LiveKit + SIP</span>→<span className="ud-chip is-you">AgentRunner</span></div><div className="ud-seq__t">A media worker bridges the call; your runner connects over text.</div></li>
-    <li><div className="ud-seq__who"><span className="ud-chip">LiveKit + SIP</span>→<span className="ud-chip is-you">AgentRunner</span></div><div className="ud-seq__t">Caller transcript arrives as text.</div></li>
-    <li><div className="ud-seq__who"><span className="ud-chip is-you">AgentRunner</span>→<span className="ud-chip">LiveKit + SIP</span></div><div className="ud-seq__t">Reply text goes back; Unpod synthesizes it to speech.</div></li>
+    <li><div className="ud-seq__who"><span className="ud-chip">Queue</span>→<span className="ud-chip">Calling Engine</span></div><div className="ud-seq__t">Creates a room and dials <code>to_number</code>.</div></li>
+    <li><div className="ud-seq__who"><span className="ud-chip">Calling Engine</span>→<span className="ud-chip is-you">AgentRunner</span></div><div className="ud-seq__t">A media worker bridges the call; your runner connects over text.</div></li>
+    <li><div className="ud-seq__who"><span className="ud-chip">Calling Engine</span>→<span className="ud-chip is-you">AgentRunner</span></div><div className="ud-seq__t">Caller transcript arrives as text.</div></li>
+    <li><div className="ud-seq__who"><span className="ud-chip is-you">AgentRunner</span>→<span className="ud-chip">Calling Engine</span></div><div className="ud-seq__t">Reply text goes back; Unpod synthesizes it to speech.</div></li>
   </ol>
   <div className="ud__note"><code>status</code>: pending → dispatching → ringing → active → connected</div>
 </div>
@@ -122,10 +122,10 @@ already live and Unpod connects your agent to it.
 
 <Steps>
   <Step title="Caller dials your number">
-    The carrier delivers the call over SIP. LiveKit answers, creates a room,
+    The carrier delivers the call over SIP. Unpod answers, creates a room,
     and adds the caller as a participant.
   </Step>
-  <Step title="Unpod resolves your pipe">
+  <Step title="Unpod resolves your agent">
     Unpod matches the dialed number to your agent and its voice profile.
   </Step>
   <Step title="Your agent is bridged to the live call">

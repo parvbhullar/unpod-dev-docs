@@ -51,7 +51,7 @@ Providers handle the actual audio - WebRTC media servers, transcription, and TTS
 
 ### LiveKit
 
-LiveKit is an open-source, WebRTC-based media server. Unpod's real-time voice pipeline runs on LiveKit.
+LiveKit is an open-source, WebRTC-based media server.
 
 - Sub-300ms end-to-end latency
 - Can be self-hosted (cost control at scale)
@@ -185,7 +185,7 @@ The bridge `PATCH` endpoint updates bridge fields such as `name`. To change whic
 
 | Symptom | Likely Cause | Fix |
 |---------|-------------|-----|
-| Call connects but agent doesn't respond | Provider not reachable or misconfigured | Check LiveKit URL and API key in env |
+| Call connects but agent doesn't respond | Provider not reachable or misconfigured | Check the provider's URL and API key in env |
 | Number provisioning fails | No SIP provider connected to bridge | Connect a provider first |
 | High latency on first word | TTS model cold start | Use a faster TTS model (OpenAI TTS > ElevenLabs for latency) |
 | Call drops after 30s | WebRTC ICE timeout | Check firewall rules for UDP 10000-60000 |
