@@ -40,6 +40,9 @@ the first mode. Moving it to an agent changes three things:
 - `UNPOD_BASE_URL`, `UNPOD_PLATFORM_TOKEN` and `UNPOD_ORG_HANDLE` exported, as in the
   [Introduction](/telephony/introduction#credentials).
 - Python 3.12+ and `pip install unpod`.
+- Room in your plan for the number. The attach checks your plan's number limit after the
+  detach has already gone through, so an org at or over its limit loses the number to the
+  [`402` below](#move-the-number-to-the-agent).
 
 ## Create the agent
 
@@ -117,8 +120,9 @@ To confirm the routing, read the number's row from `client.telephony.overview()`
 | You see | Why | What to do |
 | --- | --- | --- |
 | `400` `No valid unassigned numbers found.` | You called `agents.numbers.attach` while the number is still attached for your app | Detach first, as above |
-| `409` with `code: unsupported_termination` | You tried to reassign the number in place, with `numbers.agent.change` or `POST …/numbers/reassign/` | Detach, then attach, as above |
+| `409` `This number terminates on a SIP trunk; detach it first.` (`code: unsupported_termination`) | You tried to reassign the number in place, with `numbers.agent.change` or `POST …/numbers/reassign/`. A number in your-app mode gets this message too | Detach, then attach, as above |
 | `400` `No numbers could be detached.` | The number isn't attached to your org | Check the number and `UNPOD_ORG_HANDLE` |
+| `402` `number_entitlement_exceeded` | The detach went through, but your org is at its plan's number limit, so the attach was refused | Free a number or raise the plan limit, then attach again. A pool number may be gone by then |
 
 ## Call the number
 
@@ -146,7 +150,8 @@ async def main() -> None:
 asyncio.run(main())
 ```
 
-- You pass no `from_number`. Caller ID is the number attached to the agent.
+- You pass no `from_number`. Caller ID is the number attached to the agent. An agent with
+  several numbers takes turns between them, least recently used first.
 - `data` is per-call context the brain can read.
 - The call is queued: `status` starts as `pending`. See
   [Outbound Calls](/agent-sdk/outbound-calls) for status, callbacks and transcripts.
@@ -194,8 +199,9 @@ await client.telephony.numbers.detach(NUMBER)
 await client.telephony.numbers.attach(NUMBER, attach_type="human_call")
 ```
 
-The same warning applies: a pool number is free for another org to take between the two
-calls. Allow about a minute before using the number as `from` again.
+The same warnings apply: a pool number is free for another org to take between the two
+calls, and the attach can return the `402` above. Once the attach returns, the number
+works as `from` in `client.telephony.calls.create`.
 
 ## Next
 
