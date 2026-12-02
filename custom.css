@@ -1200,6 +1200,14 @@ div:has(svg[aria-roledescription^="flowchart"]) > [class*="ontrol"] {
 .ud-ga.is-you .ud-ga__l { color: var(--ud-you); }
 .ud-ga.is-below .ud-ga__l { bottom: auto; top: 100%; margin: 5px 0 0; }
 
+/* call chain: four lanes, so unlabelled narrow gutters and tighter lanes */
+@media (min-width: 721px) {
+  .ud-lanes.is-chain .ud-gut { flex-basis: 22px; padding: 0 3px; }
+  .ud-lanes.is-chain .ud-lane { padding: 10px 8px; }
+  .ud-lanes.is-chain .ud-lane__h { letter-spacing: 0.08em; }
+  .ud-lanes.is-chain .ud-box { padding: 10px; }
+}
+
 /* ---- numbered sequence ---- */
 .ud-seq { list-style: none; margin: 0; padding: 0; counter-reset: ud-step; }
 .ud-seq > li {

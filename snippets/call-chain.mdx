@@ -1,0 +1,46 @@
+<div className="ud" role="img" aria-label="The call chain in four stages. One, Telephony: Unpod runs the number, the carrier and the call. Two, Connect: attach the number to an Unpod agent, stream the audio to your own bot over a WebSocket, or send the call to a voice platform over a SIP trunk. Three, Voice agent: the Unpod voice agent, your own voice bot, or a third-party voice platform. Four, LLM agent: a brain hosted by Unpod as a Prompt or Playbook, or one in your environment as a Runner or Endpoint.">
+  <div className="ud__title">The call chain</div>
+  <div className="ud-lanes is-chain">
+    <div className="ud-lane is-unpod">
+      <div className="ud-lane__h">1 Telephony</div>
+      <div className="ud-lane__body">
+        <div className="ud-box is-unpod"><span className="ud-box__t">Number &amp; carrier</span><span className="ud-box__s">An Unpod number, or your trunk</span></div>
+        <div className="ud-box is-unpod"><span className="ud-box__t">Calls &amp; XML</span><span className="ud-box__s">Answer URL, call control</span></div>
+      </div>
+    </div>
+    <div className="ud-gut">
+      <div className="ud-ga"></div>
+    </div>
+    <div className="ud-lane is-unpod">
+      <div className="ud-lane__h">2 Connect</div>
+      <div className="ud-lane__body">
+        <div className="ud-box is-unpod"><span className="ud-box__t">Attach</span><span className="ud-box__s">The number to an Unpod agent</span></div>
+        <div className="ud-box is-unpod"><span className="ud-box__t">Streaming</span><span className="ud-box__s">Call audio over a WebSocket</span></div>
+        <div className="ud-box is-unpod"><span className="ud-box__t">SIP trunk</span><span className="ud-box__s">The call to a voice platform</span></div>
+      </div>
+    </div>
+    <div className="ud-gut">
+      <div className="ud-ga"></div>
+    </div>
+    <div className="ud-lane">
+      <div className="ud-lane__h">3 Voice agent</div>
+      <div className="ud-lane__body">
+        <div className="ud-box is-unpod"><span className="ud-box__t">Unpod agent</span><span className="ud-box__s">Speech in, turns, speech out</span></div>
+        <div className="ud-box is-you"><span className="ud-box__t">Your bot</span><span className="ud-box__s">Pipecat, or your own WebSocket bot</span></div>
+        <div className="ud-box is-ext"><span className="ud-box__t">A platform</span><span className="ud-box__s">LiveKit, Vapi, ElevenLabs, Daily, Ultravox</span></div>
+      </div>
+    </div>
+    <div className="ud-gut">
+      <div className="ud-ga"></div>
+    </div>
+    <div className="ud-lane">
+      <div className="ud-lane__h">4 LLM agent</div>
+      <div className="ud-lane__body">
+        <div className="ud-box is-unpod"><span className="ud-box__t">Hosted</span><span className="ud-box__s">Prompt or Playbook, on Unpod</span></div>
+        <div className="ud-box is-you"><span className="ud-box__t">Your own</span><span className="ud-box__s">Runner or Endpoint, in your environment</span></div>
+      </div>
+    </div>
+  </div>
+  <div className="ud__legend"><span>Unpod runs it</span><span className="is-you">You run it</span><span className="is-ext">A third party runs it</span></div>
+  <div className="ud__note">Browser and app sessions skip stages 1 and 2 and enter at the voice agent. A voice bot or platform you bring uses its own LLM.</div>
+</div>

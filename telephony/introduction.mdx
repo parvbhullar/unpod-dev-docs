@@ -4,12 +4,24 @@ icon: 'book-open'
 description: 'Make and control phone calls, or connect your own carrier'
 ---
 
+import CallChain from '/snippets/call-chain.mdx';
+
 Unpod Telephony has two products. **Telephony APIs** give you programmable calls on Unpod
 numbers - like Plivo or Twilio - and **SIP Trunking** lets you bring your own carrier.
 
 <Frame caption="Telephony → Overview on unpod.dev - calls, numbers and spend">
   <img src="/images/console/telephony-overview.png" alt="unpod.dev Telephony Overview with call totals, a usage chart and inbound versus outbound calls" />
 </Frame>
+
+## Where telephony sits
+
+Telephony is the first two stages of a call: Unpod carries the call, then connects it to
+whatever answers.
+
+<CallChain />
+
+For who runs each stage on every path, see
+[Paths through the chain](/home/how-it-fits#paths-through-the-chain).
 
 ## Which path?
 
@@ -71,7 +83,7 @@ it is unset, the SDK falls back to a legacy host that no longer resolves.
 
 | Route | What it does | How |
 |------|--------------|-----|
-| **Unpod number → Unpod agent** | A number from the Unpod pool, answered by your Unpod agent. No carrier or trunk. | [Incoming Calls](/telephony/apis/incoming-calls) |
+| **Unpod number → Unpod agent** | A number from the Unpod pool, answered by your Unpod agent. No carrier or trunk. | [Put an Agent on Your Number](/telephony/apis/agent-on-number) |
 | **Unpod number → your app** | A number from the Unpod pool. Unpod posts each inbound call to your answer URL and runs the instructions you reply with. | [Incoming Calls](/telephony/apis/incoming-calls) |
 | **Unpod number → SIP trunk** | A number from the Unpod pool, with an auto-created outbound trunk and an inbound trunk you point at your SIP URI. | [Connect an Unpod Number](/telephony/integrations/unpod/dashboard) |
 | **Your carrier's number → Unpod (SIP trunk)** | Map a number to your SIP trunk; the carrier sends inbound calls to your origin endpoint. | [SIP Trunking Quick Start](/telephony/quickstart) |

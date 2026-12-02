@@ -168,6 +168,7 @@
                 "pages": [
                   "telephony/apis/answer-url",
                   "telephony/apis/incoming-calls",
+                  "telephony/apis/agent-on-number",
                   "telephony/apis/multiple-participants",
                   "telephony/apis/number-masking",
                   "telephony/apis/call-blasting",
@@ -229,9 +230,9 @@
                 "icon": "rocket",
                 "pages": [
                   "agent-sdk/overview",
-                  "agent-sdk/setup-checklist",
-                  "agent-sdk/quickstart",
                   "agent-sdk/agent-quickstart",
+                  "agent-sdk/quickstart",
+                  "agent-sdk/setup-checklist",
                   "agent-sdk/realtime",
                   "agent-sdk/websocket-sessions"
                 ]

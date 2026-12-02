@@ -6,12 +6,21 @@ description: 'What runs between the caller audio and your agent text - whether u
 ---
 
 import VoiceStack from '/snippets/voice-stack.mdx';
+import CallChain from '/snippets/call-chain.mdx';
 
 ## What runs the call
 
 Unpod gives your agent voice. It handles everything between the user's audio and your agent's text logic. The Speech Stack is the developer surface of the [Calling Engine](/telephony/concepts/calling-engine) - one channel in the Talk layer of the [Core Engine](/home/how-it-fits).
 
 Your agent receives plain text. It returns plain text. The Speech Stack handles everything else: transcription, synthesis, VAD, barge-in detection, endpointing, and transport.
+
+---
+
+## The call chain
+
+<CallChain />
+
+The Agent SDK is stages 3 and 4: Unpod's voice agent, and the brain behind it. Already have a number from the Telephony SDK? [Put an Agent on Your Number](/telephony/apis/agent-on-number) connects it. Every path is listed in [Core concepts](/home/how-it-fits#paths-through-the-chain).
 
 ---
 
@@ -42,7 +51,7 @@ Both paths run through the same managed speech pipeline (STT, TTS, VAD, barge-in
     Unpod transcribes audio (STT), detects turn end (VAD + endpointing), and handles barge-in interruptions. Your agent gets clean text.
   </Step>
   <Step title="Your agent responds">
-    The Unpod orchestrator dispatches the session to your `AgentRunner`. Your entrypoint runs, your dialog machine produces a text reply.
+    The Unpod orchestrator sends the turn to the agent's brain. A hosted brain or an `Endpoint` replies directly. With a `Runner`, the session is dispatched to your `AgentRunner`: your entrypoint runs and your dialog machine produces the reply.
   </Step>
   <Step title="Reply synthesised">
     Unpod converts the reply to speech (TTS) and streams it back to the user.
@@ -70,6 +79,19 @@ Both paths run through the same managed speech pipeline (STT, TTS, VAD, barge-in
     Install `unpod`, run your `AgentRunner`, and accept sessions from any source.
   </Card>
 </CardGroup>
+
+---
+
+## Pick a brain
+
+The brain decides what the agent says. Two are hosted by Unpod; two run in your environment.
+
+| Brain | Best when | You deploy | Start here |
+|---|---|---|---|
+| `Prompt` | The whole job fits in a paragraph | Nothing | [Quickstart](/agent-sdk/agent-quickstart) |
+| `Playbook` | Production workflows - branches, slots, tools, non-engineer edits | Nothing | [What is a playbook](/agent-studio/what-is-a-playbook) |
+| `Endpoint` | An existing model or inference service you must use | An HTTP service | [Agents](/speech-stack/agents) |
+| `Runner` | Custom logic mid-call - DB reads, tool calls, your framework | A worker | [Run Your Own Brain](/agent-sdk/quickstart) |
 
 ---
 

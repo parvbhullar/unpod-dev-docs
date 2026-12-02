@@ -1,4 +1,4 @@
-<div className="ud" role="img" aria-label="Unpod voice stack. A caller reaches Unpod by phone, browser or mobile app and exchanges audio with Unpod. Unpod runs the number, speech-to-text, the orchestrator and text-to-speech. Only text crosses the bridge to your side: your AgentRunner, your brain and your tools.">
+<div className="ud" role="img" aria-label="Unpod voice stack. A caller reaches Unpod by phone, browser or mobile app and exchanges audio with Unpod. Unpod runs the number, speech-to-text, the orchestrator and text-to-speech. Only text crosses the bridge to the brain: a hosted brain that Unpod runs, or your own Runner or Endpoint, with your tools and APIs.">
   <div className="ud__title">Unpod voice stack</div>
   <div className="ud-lanes">
     <div className="ud-lane">
@@ -25,15 +25,16 @@
       <div className="ud-ga is-you"><span className="ud-ga__l">text turn</span></div>
       <div className="ud-ga is-back is-you is-below"><span className="ud-ga__l">reply text</span></div>
     </div>
-    <div className="ud-lane is-you">
-      <div className="ud-lane__h">You run</div>
+    <div className="ud-lane">
+      <div className="ud-lane__h">Brain</div>
       <div className="ud-lane__body">
-        <div className="ud-box is-you"><span className="ud-box__t">AgentRunner</span><span className="ud-box__s">Registers over WSS</span></div>
-        <div className="ud-box is-you"><span className="ud-box__t">Your brain</span><span className="ud-box__s">DialogMachine, LLM, any Python</span></div>
+        <div className="ud-box is-unpod"><span className="ud-box__t">Hosted brain</span><span className="ud-box__s">Prompt or Playbook, Unpod runs it</span></div>
+        <div className="ud-box is-you"><span className="ud-box__t">Runner</span><span className="ud-box__s">Your worker over WSS, any Python</span></div>
+        <div className="ud-box is-you"><span className="ud-box__t">Endpoint</span><span className="ud-box__s">Your HTTP service, called per turn</span></div>
         <div className="ud-box is-you"><span className="ud-box__t">Tools &amp; APIs</span><span className="ud-box__s">Your systems</span></div>
       </div>
     </div>
   </div>
   <div className="ud__legend"><span>Unpod runs it</span><span className="is-you">You run it</span><span className="is-ext">Outside both</span></div>
-  <div className="ud__note">Audio never reaches your side. The bridge carries text in, text out.</div>
+  <div className="ud__note">Audio never reaches the brain. The bridge carries text in, text out.</div>
 </div>

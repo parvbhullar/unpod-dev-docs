@@ -135,7 +135,7 @@ async def handle_call(ctx: CallContext) -> None:
     ctx.user_number   # str: caller's E.164 number
     ctx.instructions  # str | None: per-call override instructions
     ctx.data          # dict: metadata from dispatch (e.g. CRM data)
-    ctx.room          # dict: LiveKit room metadata (informational; brain is text-only)
+    ctx.room          # dict: room metadata (informational; brain is text-only)
     ctx.session       # Session: call control object
 ```
 

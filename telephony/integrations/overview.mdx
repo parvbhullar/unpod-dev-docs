@@ -18,7 +18,13 @@ they drive the same underlying trunk.
 
 ## Supported Platforms
 
-<div className="int-eyebrow">Voice platforms</div>
+Platforms connect at the Connect stage of the
+[call chain](/home/how-it-fits#the-call-chain): over a SIP trunk, or over audio streaming.
+
+### SIP trunk
+
+Unpod sends the call to the platform over SIP. Choose this when the platform runs the voice
+agent and accepts SIP.
 
 <div className="int-grid">
 
@@ -50,13 +56,6 @@ they drive the same underlying trunk.
     <span className="int-sub">Multilingual speech model</span>
   </a>
 
-  <a className="int-card" href="/telephony/integrations/websockets">
-    <span className="int-badge live">Preview</span>
-    <img className="int-logo" src="/logo/integrations/websockets.svg" alt="WebSockets" />
-    <span className="int-name">WebSockets</span>
-    <span className="int-sub">Raw audio streaming</span>
-  </a>
-
   <a className="int-card" href="/telephony/integrations/daily/dashboard">
     <span className="int-badge live">Live</span>
     <img className="int-logo" src="/logo/integrations/daily.svg" alt="Daily" />
@@ -70,15 +69,6 @@ they drive the same underlying trunk.
     <img className="int-logo" src="/logo/integrations/twilio.svg" alt="Twilio" />
     <span className="int-name">Twilio</span>
     <span className="int-sub">Global programmable voice</span>
-  </a>
-  */}
-
-  {/* Hidden until launch - Pipecat
-  <a className="int-card" href="/telephony/integrations/pipecat">
-    <span className="int-badge live">Live</span>
-    <img className="int-logo" src="/logo/integrations/pipecat.svg" alt="Pipecat" />
-    <span className="int-name">Pipecat</span>
-    <span className="int-sub">Open-source voice pipeline</span>
   </a>
   */}
 
@@ -124,6 +114,31 @@ they drive the same underlying trunk.
     <img className="int-logo" src="/logo/integrations/webrtc.svg" alt="WebRTC" />
     <span className="int-name">WebRTC</span>
     <span className="int-sub">In-browser softphone</span>
+  </a>
+  */}
+
+</div>
+
+### Streaming
+
+Unpod streams the call's audio to your own bot over a WebSocket. Choose this when you run
+the voice agent yourself, for example with [Pipecat](/telephony/integrations/pipecat).
+
+<div className="int-grid">
+
+  <a className="int-card" href="/telephony/integrations/websockets">
+    <span className="int-badge live">Preview</span>
+    <img className="int-logo" src="/logo/integrations/websockets.svg" alt="WebSockets" />
+    <span className="int-name">WebSockets</span>
+    <span className="int-sub">Raw audio streaming</span>
+  </a>
+
+  {/* Hidden until launch - Pipecat
+  <a className="int-card" href="/telephony/integrations/pipecat">
+    <span className="int-badge live">Live</span>
+    <img className="int-logo" src="/logo/integrations/pipecat.svg" alt="Pipecat" />
+    <span className="int-name">Pipecat</span>
+    <span className="int-sub">Open-source voice pipeline</span>
   </a>
   */}
 
