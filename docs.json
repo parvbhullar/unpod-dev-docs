@@ -168,7 +168,6 @@
                 "pages": [
                   "telephony/apis/answer-url",
                   "telephony/apis/incoming-calls",
-                  "telephony/apis/agent-on-number",
                   "telephony/apis/multiple-participants",
                   "telephony/apis/number-masking",
                   "telephony/apis/call-blasting",
@@ -184,8 +183,15 @@
                 "icon": "audio-waveform",
                 "pages": [
                   "telephony/apis/audio-streaming",
+                  "telephony/apis/stream-reference"
+                ]
+              },
+              {
+                "group": "AI Agents",
+                "icon": "bot",
+                "pages": [
                   "telephony/integrations/pipecat",
-                  "telephony/integrations/websockets"
+                  "telephony/apis/agent-on-number"
                 ]
               },
               {
@@ -958,6 +964,10 @@
     {
       "source": "/platform/apps/email-first-agent",
       "destination": "/platform/apps/overview"
+    },
+    {
+      "source": "/telephony/integrations/websockets",
+      "destination": "/telephony/apis/audio-streaming"
     }
   ]
 }

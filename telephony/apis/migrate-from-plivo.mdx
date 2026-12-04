@@ -207,7 +207,7 @@ L16 at 8, 16 or 24 kHz. Watch for these:
 | Status callbacks | `Event` is `started`, `stopped`, `failed` or `degraded`, read as `ev.event` with `parse_call_event`. See [Stream events](/telephony/apis/webhooks#stream-events) |
 | `callId` in the `start` event | Unpod's call id, not a UUID. Plivo's Node stream SDK rejects it; Pipecat accepts it |
 
-See [Audio Streaming](/telephony/apis/audio-streaming) for every attribute and event.
+See the [Stream Reference](/telephony/apis/stream-reference) for every attribute and event.
 
 {/* TODO(verify): UNPO-536 spec open point 4 - confirm Plivo's own stream status-callback event names with one real Plivo capture before adding a "differs from Plivo" note */}
 
