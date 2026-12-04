@@ -114,7 +114,7 @@ The first reply as JSON:
 | `<Dial>` | `dial` | `action`, `method`, `redirect`, `hangupOnStar`, `callerId`, `timeout` (ring seconds), `callbackUrl`, `record`, and the `<Number>` inside | Dials that number as a second person, connects them on answer, then runs the next verb. See [below](#dial-a-number) |
 | `<GetDigits>` | `get_digits` | `action`, `method`, `timeout`, `digitTimeout`, `finishOnKey`, `numDigits`, `retries`, `validDigits`, `redirect`, and `<Speak>` / `<Play>` prompts inside | Collect keypad digits |
 | `<GetInput>` | `get_input` | `action`, `method`, `inputType`, `executionTimeout`, `digitEndTimeout`, `finishOnKey`, `numDigits`, `redirect`, and prompts inside | Collect keypad digits (DTMF only) |
-| `<Stream>` | `stream` | See [Audio Streaming](/telephony/apis/audio-streaming) | Stream the call's audio to your WebSocket |
+| `<Stream>` | `stream` | See the [Stream Reference](/telephony/apis/stream-reference#the-stream-verb) | Stream the call's audio to your WebSocket |
 | `<Hangup>` | `hangup` | `reason`, `code` | End the call |
 
 On `<Hangup>`, `reason` applies only when rejecting a ringing inbound call (`busy` sends

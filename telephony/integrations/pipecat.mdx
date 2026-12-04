@@ -1,74 +1,27 @@
 ---
 title: 'Pipecat'
 icon: 'git-merge'
-description: 'Two ways to use Pipecat with Unpod: run your own Pipecat bot on an Unpod call over audio streaming, or run the Unpod brain inside a Pipecat pipeline.'
+description: 'Run your own Pipecat bot on an Unpod call: Unpod carries the call and streams its audio to your pipeline.'
 ---
 
-Pipecat is an **open-source voice pipeline** you host yourself. There are two ways to use it
-with Unpod:
-
-- **Your Pipecat bot on an Unpod call.** Unpod carries the phone call and streams its audio
-  to your bot; your pipeline does STT, the LLM and TTS.
-  [Jump to the walkthrough](#your-pipecat-bot-on-an-unpod-call).
-- **The Unpod brain inside your Pipecat pipeline**, below.
-
-Unlike the SIP-trunk providers, you don't configure Pipecat as a carrier - instead you drop
-the Unpod brain **into** a Pipecat pipeline as a `FrameProcessor`. Audio that Pipecat captures
-flows through your `DialogMachine`, and the reply streams back out the same pipeline.
-
-<Note>
-Pipecat is a **runtime**, not a SIP provider. There's no Dashboard/API provider
-config - you wire it in code. The full, working integration lives in the embedding guide.
-</Note>
-
-<Card title="Pipecat embedding guide" icon="mic" href="/superdialog/embedding-guides/pipecat">
-  The drop-in `FrameProcessor`, install steps, and a complete pipeline example.
-</Card>
-
-## How it fits
-
-<div className="uf-flow">
-  <div className="uf-node">
-    <span className="uf-ic">🎙️</span>
-    <span className="uf-t">Mic / SIP audio</span>
-    <span className="uf-s">Any Pipecat transport</span>
-  </div>
-  <div className="uf-arrow"><span className="uf-lbl">① frames</span></div>
-  <div className="uf-node is-accent">
-    <span className="uf-ic">⚙️</span>
-    <span className="uf-t">Pipecat pipeline</span>
-    <span className="uf-s">STT · VAD · TTS stages</span>
-  </div>
-  <div className="uf-arrow is-loop">
-    <span className="uf-line fwd"><span className="uf-lbl">② user turn</span></span>
-    <span className="uf-line bak"><span className="uf-lbl">③ reply tokens</span></span>
-  </div>
-  <div className="uf-node is-brain">
-    <span className="uf-ic">🧠</span>
-    <span className="uf-t">Unpod FrameProcessor</span>
-    <span className="uf-s">DialogMachine</span>
-  </div>
-  <div className="uf-arrow"><span className="uf-lbl">④ TTS stream</span></div>
-  <div className="uf-node">
-    <span className="uf-ic">🔊</span>
-    <span className="uf-t">Audio out</span>
-    <span className="uf-s">Low-latency reply</span>
-  </div>
-</div>
-
-- **Bring audio in** - any Pipecat transport (WebRTC, Daily, telephony) feeds frames.
-- **Insert the brain** - add the Unpod `FrameProcessor` so each user turn drives your `DialogMachine`.
-- **Stream the reply** - tokens stream back through Pipecat's TTS stage for low latency.
-
-## Your Pipecat bot on an Unpod call
+Pipecat is an open-source voice pipeline you host yourself. On this page your Pipecat bot
+answers an Unpod call: Unpod carries the phone call and streams its audio to your bot, and
+your pipeline does the speech-to-text, the LLM and the voice.
 
 Unpod answers the call and asks your answer URL what to do. You reply with `<Stream>`, Unpod
 opens a WebSocket to your bot, and `UnpodFrameSerializer` turns its messages into Pipecat
-frames and back. The rest of your bot is plain Pipecat. The protocol underneath is on
-[Audio Streaming](/telephony/apis/audio-streaming).
+frames and back. The rest of your bot is plain Pipecat.
+[Audio Streaming](/telephony/apis/audio-streaming) shows the same call with no framework,
+and the frames are in the
+[Stream Reference](/telephony/apis/stream-reference#websocket-protocol).
 
 <Note>
 **Preview.** Your org needs the Call API and audio streaming switched on. Ask the Unpod team.
+</Note>
+
+<Note>
+Looking for the Unpod brain inside a pipeline you already run? That is a different setup:
+see the [Pipecat embedding guide](/superdialog/embedding-guides/pipecat).
 </Note>
 
 <Steps>
@@ -260,7 +213,7 @@ A fuller example, with outbound calls started from a `POST /start` route protect
 `X-Api-Key` header, is in the SDK repo:
 [`examples/pipecat_streaming`](https://github.com/unpod-ai/unpod-python-sdk/tree/main/examples/pipecat_streaming).
 
-### What `UnpodFrameSerializer` does
+## What `UnpodFrameSerializer` does
 
 | Unpod sends | Your pipeline gets |
 | --- | --- |
@@ -290,20 +243,14 @@ A fuller example, with outbound calls started from a `POST /start` route protect
   [`conference_call/agent_handoff.py`](https://github.com/unpod-ai/sample-apps/blob/main/conference_call/agent_handoff.py).
 
 
-## When to pick Pipecat
-
-| Choose Pipecat when… | Otherwise consider |
-|---|---|
-| You want a fully self-hosted, open-source pipeline | **Vapi** (managed) |
-| You already run a Pipecat app and want to add a brain | **Unpod Voice** (native runtime) |
-| You need fine control over each pipeline stage | **LiveKit** (low-latency SIP) |
+## Next
 
 <CardGroup cols={2}>
-  <Card title="Bring your agent" icon="puzzle" href="/agent-sdk/bring-your-agent">
-    The adapter pattern any runtime uses.
+  <Card title="Audio Streaming" icon="audio-lines" href="/telephony/apis/audio-streaming">
+    The same call with no framework: an echo bot you can copy.
   </Card>
-  <Card title="All platforms" icon="blocks" href="/telephony/integrations/overview">
-    Back to the integrations overview.
+  <Card title="Stream Reference" icon="book-open-text" href="/telephony/apis/stream-reference">
+    Every attribute, frame, status callback and limit.
   </Card>
 </CardGroup>
 
