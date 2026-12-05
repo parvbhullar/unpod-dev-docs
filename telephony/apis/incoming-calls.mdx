@@ -109,7 +109,7 @@ Your org has one signing key for every *signed* request Unpod sends you: answer-
 requests, status callbacks and recording events (see
 [Which requests are signed](/telephony/apis/webhooks#which-requests-are-signed)). Audio
 streams are signed with the same secret in their own header,
-[`X-Unpod-Signature`](/telephony/apis/audio-streaming#verify-the-stream-signature).
+[`X-Unpod-Signature`](/telephony/apis/stream-reference#verify-the-stream-signature).
 Read the key with `webhook_secret.reveal()` (org admin) and store it as
 `UNPOD_WEBHOOK_SECRET`.
 
