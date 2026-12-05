@@ -27,7 +27,7 @@ it as `UNPOD_WEBHOOK_SECRET`. Then verify each request with `parse_call_event`.
 | Recording events (`MPCRecordingCompleted`, `ParticipantRecording...`) | Yes |
 | [Stream events](#stream-events) | Yes: a POST over its body, a GET over its full query string |
 | Any GET answer-URL request | No: there's no body to sign |
-| The audio-stream WebSocket connection | Yes, with a different header, `X-Unpod-Signature`. See [Audio Streaming](/telephony/apis/stream-reference#verify-the-stream-signature) |
+| The audio-stream WebSocket connection | Yes, with a different header, `X-Unpod-Signature`. See [Stream Reference](/telephony/apis/stream-reference#verify-the-stream-signature) |
 
 Your org has its secret from the moment the Call API is switched on. `parse_call_event` rejects
 an unsigned request. Parse a GET request with `verify=False` and trust only what the API
@@ -176,7 +176,7 @@ A stream you start with `<Stream>` or `start_stream` sends its lifecycle to its 
 `statusCallbackUrl` (`status_callback_url` on `start_stream`), signed like every other
 callback. Without that URL there are no stream callbacks: they don't fall back to the
 answer URL or the call's `status_callback_url`. See
-[Audio Streaming](/telephony/apis/stream-reference#status-callbacks).
+[Stream Reference](/telephony/apis/stream-reference#status-callbacks).
 
 ```python
 from unpod.telephony import STREAM_EVENTS

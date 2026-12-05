@@ -27,7 +27,7 @@ that id. Every method raises `TelephonyAPIError` on an error response - see
 | `record` / `get_recording` | `POST /sbc/v1/calls/{call_id}/record` / `GET .../recording` - see [Recording](/telephony/apis/recording) |
 | `stop_recording` / `pause_recording` / `resume_recording` | `DELETE /sbc/v1/calls/{call_id}/record`, `POST .../record/pause`, `POST .../record/resume` |
 | `download_recording` | `GET /sbc/v1/calls/{call_id}/recording?format=wav`, saved to a file |
-| `start_stream` / `list_streams` / `stop_stream` | `POST` / `GET` / `DELETE /sbc/v1/calls/{call_id}/stream` - see [Audio Streaming](/telephony/apis/stream-reference#rest-stream-api) |
+| `start_stream` / `list_streams` / `stop_stream` | `POST` / `GET` / `DELETE /sbc/v1/calls/{call_id}/stream` - see [Stream Reference](/telephony/apis/stream-reference#rest-stream-api) |
 | `get_stream` / `stop_stream` | `GET` / `DELETE /sbc/v1/calls/{call_id}/stream/{stream_id}` |
 | `hold` / `unhold` / `mute` / `unmute` | `POST /sbc/v1/calls/{call_id}/hold`, `.../unhold`, `.../mute`, `.../unmute` - see [Hold and mute](#hold-and-mute) |
 

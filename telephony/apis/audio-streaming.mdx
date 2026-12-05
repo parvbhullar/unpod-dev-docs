@@ -16,7 +16,7 @@ and audio streaming for your org.
 ## Before you start
 
 ```bash
-pip install "unpod>=0.7.0" fastapi uvicorn
+pip install "unpod>=0.7.0" fastapi uvicorn "opentelemetry-api<1.46"
 
 # In a second terminal: a public URL for port 8000
 ngrok http 8000
@@ -240,8 +240,7 @@ Pick up, or call your number, and talk. Nothing happening? See
 ## 4. Attach a stream to a live call
 
 You can also start a stream on a call that is already up. This needs no answer URL: only
-the bot from step 2. Unpod accepts the start while the call is still ringing, and opens the
-stream when the call is answered.
+the bot from step 2.
 
 ```python
 from unpod import Client
@@ -302,8 +301,7 @@ await unpod.telephony.calls.transfer(
 
 - **Dial after the stream** works the same on inbound and outbound calls. See
   [Dial a number](/telephony/apis/answer-url#dial-a-number).
-- **Transfer** lets the bot pick the number during the call. It ends the stream and closes
-  your bot's socket. See [Transfer](/telephony/apis/call-control#transfer).
+- **Transfer** lets the bot pick the number during the call. See [Transfer](/telephony/apis/call-control#transfer).
 
 ## Next
 
