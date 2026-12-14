@@ -427,6 +427,72 @@ worker = SessionWorker(
 # LangChainAgent(runnable=...) requires: pip install superdialog[langchain]
 ```
 
+### `PromptAgent`
+
+A system prompt, a model, and tools the model calls itself. No checkpoints and
+no Director: each turn sends the prompt and the history, runs any tools the
+model asks for, and streams the reply. It is the engine behind Unpod's managed
+`Prompt(...)` agents. Use it when a prompt is the whole agent and the agent
+needs tools. Requires superdialog 0.4 or later.
+
+```python
+from superdialog import PromptAgent
+
+async def lookup_order(args, _state=None):
+    return {"status": "shipped", "eta": "Friday"}
+
+agent = PromptAgent(
+    "You are Riya, a support agent. Keep replies under two sentences.",
+    "openai/gpt-4.1-mini",
+    python_tools={"lookup_order": lookup_order},
+    tool_schemas={
+        "lookup_order": {
+            "type": "function",
+            "name": "lookup_order",
+            "description": "Look up an order by its id.",
+            "parameters": {
+                "type": "object",
+                "properties": {"order_id": {"type": "string"}},
+                "required": ["order_id"],
+            },
+        }
+    },
+)
+reply = await agent.turn("Where is order 4417?")
+print(reply.text)
+```
+
+| Member | What it does |
+|---|---|
+| `turn(text, *, stream=False, directive=None)` | Agent protocol: a `TurnResult`, or a `StreamChunk` stream |
+| `stream(text, *, directive=None)` | Yields reply text, plus `ROUND_BREAK` between a round that spoke and the tools it asked for. `directive` is a system message for this request only |
+| `greet()` / `recover()` | A reply with no user turn: an opening line, or a reply after `correct_last_reply`. The cue that asks for it is never stored |
+| `correct_last_reply(spoken, note="")` | Makes the last reply in history what the listener actually heard, then adds `note` as a system message |
+| `request_messages(text, *, directive=None)` | The exact messages a turn on `text` would send |
+| `assist`, `chat_ctx`, `load_chat_ctx` | As in the Agent protocol |
+
+How it behaves:
+
+- Only tools with both an implementation and a schema are offered to the model.
+- A turn runs at most `MAX_TOOL_ROUNDS` (5) tool rounds, then one closing round
+  with `tool_choice="none"`, so it never ends silent.
+- A tool that raises, or that does not exist, returns an error result to the
+  model, and the turn goes on.
+- Tool results stay in history (truncated past `TOOL_HISTORY_CHARS`, 4000), so
+  later turns can still use them.
+- Closing `stream()` early, on a barge-in, records only the text already
+  yielded. A tool that ran in a round cut off before all its results returned
+  gets a system note, so the model does not run it twice.
+- `system_extras=` is called per request for system messages that change, such
+  as today's date, so the prompt itself stays byte-stable for prompt caching.
+- `hooks=PromptHooks(...)` gets `on_round_start`, `on_first_token`,
+  `on_round_end` (a `RoundRecord`: messages, timings, usage, tool calls, error,
+  model), `on_tool_start`, `on_tool_end` and `on_activity`. Hooks are
+  synchronous; one that raises is logged and ignored.
+
+`LLMAgent` is the minimal alternative: it returns the model's tool calls but
+does not run them.
+
 ---
 
 ## Tools

@@ -94,8 +94,8 @@ def assist(self, text: str) -> None
     # Inject a system instruction before the next turn.
 ```
 
-**Auto-wrapping:** assigning a superdialog `DialogMachine` or `LLMAgent`
-directly to `ctx.session.dialog_machine` wraps it in a `SuperDialogAdapter`
+**Auto-wrapping:** assigning a superdialog `DialogMachine`, `LLMAgent` or
+`PromptAgent` directly to `ctx.session.dialog_machine` wraps it in a `SuperDialogAdapter`
 for you. Anything else must satisfy the protocol above, or the setter raises
 `TypeError`.
 
@@ -106,7 +106,7 @@ for you. Anything else must satisfy the protocol above, or the setter raises
 | `OpenAIAdapter` | `unpod.adapters.openai` | Yes | OpenAI `AsyncOpenAI` client - `gpt-4o`, `gpt-4o-mini`, etc. |
 | `AnthropicAdapter` | `unpod.adapters.anthropic` | Yes | Anthropic `AsyncAnthropic` client - Claude models |
 | `LangChainAdapter` | `unpod.adapters.langchain` | Yes | LangChain chain with `.ainvoke()` / `.astream()` |
-| `SuperDialogAdapter` | `unpod.adapters.superdialog` | Yes | superdialog `DialogMachine` / `LLMAgent` - or assign directly, auto-wrapped |
+| `SuperDialogAdapter` | `unpod.adapters.superdialog` | Yes | superdialog `DialogMachine` / `LLMAgent` / `PromptAgent` - or assign directly, auto-wrapped |
 | `HTTPAdapter` | `unpod.adapters.http` | No - single chunk | Remote agent API (any language); accepts the latency trade-off |
 | Custom | Implement the protocol | Up to you | Any Python object with `turn`, `stream`, `assist` |
 

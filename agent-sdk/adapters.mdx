@@ -47,7 +47,7 @@ error anywhere. See
 
 The `ctx.session.dialog_machine` setter accepts, in order:
 
-1. A superdialog `DialogMachine` or `LLMAgent` - wrapped in a
+1. A superdialog `DialogMachine`, `LLMAgent` or `PromptAgent` - wrapped in a
    `SuperDialogAdapter` automatically.
 2. Any object satisfying the `DialogAdapter` protocol - used as-is.
 3. Anything else - raises `TypeError`.
@@ -66,7 +66,7 @@ All importable from `unpod.adapters`:
 | `AnthropicAdapter` | `(client, model="claude-haiku-4-5-20251001", system_prompt=None, max_tokens=1024)` | `anthropic.AsyncAnthropic` client |
 | `LangChainAdapter` | `(chain, input_key="messages")` | LangChain Runnable with `ainvoke`/`astream` |
 | `HTTPAdapter` | `(url, headers=None, timeout_s=10.0)` | A remote HTTP endpoint, any language |
-| `SuperDialogAdapter` | `(dm)` | superdialog `DialogMachine` or `LLMAgent` |
+| `SuperDialogAdapter` | `(dm)` | superdialog `DialogMachine`, `LLMAgent` or `PromptAgent` |
 
 ### Streaming behavior
 
