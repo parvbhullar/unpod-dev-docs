@@ -179,8 +179,8 @@ four sources:
 
 | Source | Who answers | You deploy |
 |---|---|---|
-| `Playbook(id)` | Unpod's playbook pool | nothing; publish the playbook |
-| `Prompt(text)` | Unpod, as a one-node playbook | nothing |
+| `Playbook(id)` | Unpod, running the playbook's checkpoints inside the speech pipeline | nothing; publish the playbook |
+| `Prompt(text)` | Unpod, as one model with your prompt and tool calling | nothing |
 | `Runner()` | your own worker over WebSocket | an AgentRunner process |
 | `Endpoint(url, ...)` | your own HTTP service, called per turn | an OpenAI-compatible URL |
 
