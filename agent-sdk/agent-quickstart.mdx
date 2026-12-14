@@ -240,8 +240,9 @@ instead, or pick a new `agent_id` - see
 [Configure an agent](/agent-sdk/agent-settings).
 
 `Prompt` is the shortest path to something that answers: the brain is a bare
-instruction string, the platform runs it as a one-node playbook, and there is
-nothing to deploy or publish first. One thing in that prompt is doing more work than it looks:
+instruction string that the platform sends to the model as its system prompt
+on every turn - no checkpoints, but the model can call the agent's tools - and
+there is nothing to deploy or publish first. One thing in that prompt is doing more work than it looks:
 the two-sentence cap. On a phone line, **reply length is a latency setting**,
 not a style preference.
 

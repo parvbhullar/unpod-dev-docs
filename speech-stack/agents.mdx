@@ -40,8 +40,8 @@ from unpod import Playbook, Prompt, Runner, Endpoint
 
 | Source | Constructor | Who answers a turn | You deploy |
 |---|---|---|---|
-| **Playbook** | `Playbook(playbook_id)` | Unpod's playbook pool | nothing - the playbook must be published |
-| **Prompt** | `Prompt(text)` | Unpod, as a one-node playbook | nothing |
+| **Playbook** | `Playbook(playbook_id)` | Unpod, running the playbook's checkpoints inside the speech pipeline | nothing - the playbook must be published |
+| **Prompt** | `Prompt(text)` | Unpod, as one model with your prompt and tool calling | nothing |
 | **Runner** | `Runner(agent_id=None)` | your own worker, over WebSocket | an [AgentRunner](/agent-sdk/agent-runner) process |
 | **Endpoint** | `Endpoint(url, model=..., api_key=...)` | your own HTTP service - Unpod calls **you** per turn | an OpenAI-compatible chat-completions URL |
 
