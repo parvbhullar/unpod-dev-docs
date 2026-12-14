@@ -164,10 +164,11 @@ if __name__ == "__main__":
 
 <Note>
 `LLMAgent` returns the tool calls the model asks for but does not run them. Use
-it for a plain conversation. If your prompt agent needs to call tools, use a
-managed `brain=Prompt(...)` (the platform runs the tools), a playbook, or an
-adapter for a framework that runs tools itself - see
-[Bring your agent](/agent-sdk/bring-your-agent).
+it for a plain conversation. If your prompt agent needs to call tools, use
+SuperDialog's `PromptAgent`, the same engine a managed `brain=Prompt(...)`
+runs: pass `python_tools=` and `tool_schemas=`, and it runs the tools and
+speaks the result. Its token usage reaches your call's usage ledger like any
+other brain's. See [`PromptAgent`](/superdialog/api-reference#promptagent).
 </Note>
 
 Start the runner:
