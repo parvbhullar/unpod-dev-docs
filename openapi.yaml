@@ -23,6 +23,7 @@ tags:
   - name: Numbers
   - name: Trunks
   - name: Telephony
+  - name: Calls
   - name: Billing
 
 paths:
@@ -772,7 +773,7 @@ paths:
             type: string
         - name: call_id
           in: query
-          description: Record id contains this value
+          description: The call's call_id contains this value
           schema:
             type: string
         - name: call_duration
@@ -1838,6 +1839,244 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthorized'
 
+  # ─── Calls ────────────────────────────────────────────────────
+  /api/v2/platform/sbc/v1/calls/connect:
+    post:
+      operationId: connectCall
+      summary: Connect Two Numbers
+      tags: [Calls]
+      security:
+        - TokenAuth: []
+      parameters:
+        - $ref: '#/components/parameters/OrgHandle'
+        - name: Idempotency-Key
+          in: header
+          description: "A repeat with the same key returns the first result instead of dialing again."
+          schema:
+            type: string
+            maxLength: 128
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - from
+                - to
+                - caller_id
+              properties:
+                from:
+                  type: string
+                  description: 'Number rung first, for example your agent (E.164).'
+                  example: "+919000000002"
+                to:
+                  type: string
+                  description: 'Number rung when from answers (E.164). Must differ from from.'
+                  example: "+919000000003"
+                caller_id:
+                  type: string
+                  description: "One of your org's numbers, shown to both people."
+                  example: "+919000000001"
+                ring_timeout:
+                  type: integer
+                  minimum: 1
+                  maximum: 120
+                  default: 45
+                  description: 'Seconds each phone may ring.'
+                  example: 30
+                to_ring_timeout:
+                  type: integer
+                  minimum: 1
+                  maximum: 120
+                  description: 'Seconds to may ring. Defaults to ring_timeout.'
+                time_limit:
+                  type: integer
+                  minimum: 1
+                  maximum: 14400
+                  default: 14400
+                  description: "Longest call in seconds, counted from from's answer."
+                wait_url:
+                  type: string
+                  default: real
+                  description: 'What from hears while to rings: real, none or an https audio URL.'
+                to_failed_playback_url:
+                  type: string
+                  description: 'https audio played to from when to does not answer, before the call ends.'
+                start_playback_to:
+                  type: string
+                  enum: [from, to, both]
+                  description: 'Who hears start_playback_url once both are connected. Set both fields or neither.'
+                start_playback_url:
+                  type: string
+                  description: 'https audio played once both are connected.'
+                record:
+                  type: boolean
+                  description: 'Record the call.'
+                recording_callback_url:
+                  type: string
+                  description: 'https URL that gets the recording event.'
+                stream_url:
+                  type: string
+                  description: 'wss URL that receives the call audio (listen-only). Needs audio streaming on for the org.'
+                stream_begin:
+                  type: string
+                  enum: [from_answer, to_answer]
+                  default: to_answer
+                  description: 'When the stream starts. Needs stream_url.'
+                status_callback_url:
+                  type: string
+                  description: 'https URL that gets the call events.'
+                status_callback_format:
+                  type: string
+                  enum: [form, json]
+                  default: form
+                  description: 'Body format of the call events.'
+                status_callback_events:
+                  type: string
+                  description: 'Comma-separated: mpc-state-changes, participant-state-changes, leg-state-changes. Default: all.'
+                metadata:
+                  type: object
+                  additionalProperties:
+                    type: string
+                  description: 'String values, returned on the call and its events.'
+                custom_field:
+                  type: string
+                  maxLength: 128
+                  description: 'Returned as metadata.custom_field.'
+                  example: "lead_42"
+                caller_name:
+                  type: string
+                  description: 'Caller name sent to from.'
+                friendly_name:
+                  type: string
+                  description: 'A label for the call, returned as metadata.friendly_name.'
+            example:
+              from: "+919000000002"
+              to: "+919000000003"
+              caller_id: "+919000000001"
+              ring_timeout: 30
+              custom_field: "lead_42"
+      responses:
+        '202':
+          description: Call accepted; from is being dialed (or the call is queued)
+          content:
+            application/json:
+              example:
+                call_id: "11111111-2222-4333-8444-555555555555"
+                state: "initiated"
+                direction: "outbound"
+                legs:
+                  - leg_id: "11111111-2222-4333-8444-555555555555-callee"
+                    call_id: "11111111-2222-4333-8444-555555555555"
+                    role: "from"
+                    from: "+919000000001"
+                    to: "+919000000002"
+                    state: "initiated"
+                    initiated_at: "2026-12-29T09:10:00.120000+00:00"
+                metadata:
+                  connect: "true"
+                  custom_field: "lead_42"
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              example:
+                detail: "caller_id_not_owned"
+                message: "caller_id must be one of the organization's numbers"
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Call API off, caller_id not attached for API calls, or channels full
+          content:
+            application/json:
+              example:
+                detail: "call_api_disabled"
+        '429':
+          description: Call rate limit reached
+          content:
+            application/json:
+              example:
+                code: "too_many_requests"
+                error: "rate limit reached: 20/20 calls in the last 10 s"
+                limit: "calls_per_window"
+                limit_value: 20
+                window_secs: 10
+                retry_after_s: 4
+
+  /api/v2/platform/sbc/v1/calls/{call_id}:
+    get:
+      operationId: getCall
+      summary: Get a Call
+      tags: [Calls]
+      security:
+        - TokenAuth: []
+      parameters:
+        - $ref: '#/components/parameters/OrgHandle'
+        - name: call_id
+          in: path
+          required: true
+          description: "call_id returned when the call was created."
+          schema:
+            type: string
+            example: "11111111-2222-4333-8444-555555555555"
+      responses:
+        '200':
+          description: The live call and its legs
+          content:
+            application/json:
+              example:
+                call_id: "11111111-2222-4333-8444-555555555555"
+                state: "talking"
+                direction: "outbound"
+                bridged_with: "66666666-7777-4888-9999-aaaaaaaaaaaa"
+                legs:
+                  - leg_id: "11111111-2222-4333-8444-555555555555-callee"
+                    role: "from"
+                    from: "+919000000001"
+                    to: "+919000000002"
+                    state: "answered"
+                  - leg_id: "66666666-7777-4888-9999-aaaaaaaaaaaa"
+                    role: "to"
+                    from: "+919000000001"
+                    to: "+919000000003"
+                    state: "answered"
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: Not a call of this organization
+          content:
+            application/json:
+              example:
+                detail: "not_found"
+
+    delete:
+      operationId: endCall
+      summary: End a Call
+      tags: [Calls]
+      security:
+        - TokenAuth: []
+      parameters:
+        - $ref: '#/components/parameters/OrgHandle'
+        - name: call_id
+          in: path
+          required: true
+          description: "call_id returned when the call was created."
+          schema:
+            type: string
+            example: "11111111-2222-4333-8444-555555555555"
+      responses:
+        '202':
+          description: Hanging up (no body)
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: Not a call of this organization
+          content:
+            application/json:
+              example:
+                detail: "not_found"
+
   # ─── Trunks ───────────────────────────────────────────────────
   /api/v2/platform/telephony/trunks/:
     get:
@@ -2181,7 +2420,7 @@ components:
       type: apiKey
       in: header
       name: Authorization
-      description: "Format: Token <your-api-key>"
+      description: "The word Token, a space, then your API key. Example: Token abc123"
 
   parameters:
     OrgHandle:

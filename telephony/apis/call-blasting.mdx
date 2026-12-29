@@ -242,7 +242,7 @@ run step 2 with a new campaign name, such as `reminder-nov-retry`.
 - The answer URL and `status_callback_url` must be public https, or `create` returns
   `400 invalid_url`. A non-https audio URL inside `blast.xml` makes the reply fail, and
   the call stays connected in silence. See [Answer URL & XML](/telephony/apis/answer-url).
-- `create` and `add_participant` together are limited to 60 requests a minute per org.
+- `create`, `connect` and `add_participant` together are limited to 60 requests a minute per org.
   Over it, Unpod returns `429` with `detail` `Request was throttled. Expected available in N
   seconds.` and dials nothing. `PACE` keeps the script under it. Each `create` returns right
   away, so up to 60 new calls can be ringing each minute.
