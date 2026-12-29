@@ -1,0 +1,30 @@
+---
+title: 'End a Call'
+icon: 'phone-off'
+description: 'Hang up everyone on a call'
+openapi: 'DELETE /api/v2/platform/sbc/v1/calls/{call_id}'
+---
+
+Hangs up every leg of a call. A phone that is still ringing stops. A call that has already
+ended answers `202` again, so it is safe to repeat.
+
+<Note>
+**Your org needs the Call API enabled to use this endpoint.** It is off by default, so ask
+the Unpod team to enable it. Until then, every request returns `403 call_api_disabled`.
+
+You also need an API token and Org-Handle: see [Credentials](/telephony/introduction#credentials).
+</Note>
+
+### Response
+
+`202` with no body. The hangup takes a moment, so [Get a Call](/telephony/calls/get-call) can
+still show the call for a few seconds.
+
+A `404` means the id isn't a call of your org. It can also come back briefly right after
+hangup.
+
+```bash cURL
+curl -s -X DELETE "https://unpod.dev/api/v2/platform/sbc/v1/calls/$CALL_ID" \
+  -H "Authorization: Token $UNPOD_PLATFORM_TOKEN" \
+  -H "Org-Handle: $UNPOD_ORG_HANDLE"
+```

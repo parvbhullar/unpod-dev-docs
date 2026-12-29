@@ -6,6 +6,7 @@ description: 'Every call action in one place - play, speak, transfer, hold, reco
 
 Look up any action on a call here. To place a call, start with the
 [Quick Start](/telephony/apis/quickstart#make-your-first-call); to connect two people, see
+[Click to Call](/telephony/apis/click-to-call) or
 [Multiple Participants](/telephony/apis/multiple-participants).
 
 The Python examples run inside `with Client() as client:` with
@@ -17,6 +18,7 @@ that id. Every method raises `TelephonyAPIError` on an error response - see
 | Method | Request, under `https://unpod.dev/api/v2/platform` |
 | --- | --- |
 | `create` / `list` | `POST` / `GET /sbc/v1/calls` |
+| `connect` | `POST /sbc/v1/calls/connect` - see [Connect Two Numbers](/telephony/calls/connect) |
 | `get` / `end` | `GET` / `DELETE /sbc/v1/calls/{call_id}` |
 | `hangup` | `POST /sbc/v1/calls/{call_id}/hangup` |
 | `add_participant` | `POST /sbc/v1/calls/{call_id}/participants` |

@@ -34,6 +34,23 @@ The same records appear under **Telephony → Calls** on unpod.dev.
 | page_size   | integer | Rows per page (default `20`)                 |
 | call_type   | string  | `inbound` or `outbound`                      |
 | call_status | string  | `completed`, `notConnected`, or `failed`     |
+| call_id     | string  | The `call_id` you got when the call was created |
+
+### Legs
+
+A call placed or answered through the Call API also lists its legs, one per person:
+
+| Field | Description |
+| --- | --- |
+| `legs[].leg_id`, `role`, `from`, `to` | Who the leg is |
+| `legs[].status` | `completed`, `busy`, `no-answer`, `canceled` or `failed` |
+| `legs[].on_call_duration_secs` | Seconds this person was on the call |
+| `legs[].hangup_cause`, `sip_code` | Why the leg ended. See [Hangup causes](/telephony/apis/webhooks#hangup-causes) |
+| `conversation_duration_secs` | Seconds the two people were connected to each other |
+| `bridged_with` | The other call record of a two-person call |
+| `parent_call_id` | Set on the second person's own record: the call they were added to. Skip these when you count calls |
+
+`legs` is empty on other calls and on older records.
 
 <ResponseExample>
 
@@ -56,7 +73,27 @@ The same records appear under **Telephony → Calls** on unpod.dev.
       "source_number": "+15551234567",
       "destination_number": "+15559876543",
       "failure_source": null,
-      "sip_cause": null
+      "sip_cause": null,
+      "call_id": "11111111-2222-4333-8444-555555555555",
+      "conversation_duration_secs": 31,
+      "bridged_with": "66666666-7777-4888-9999-aaaaaaaaaaaa",
+      "parent_call_id": null,
+      "legs": [
+        {
+          "leg_id": "11111111-2222-4333-8444-555555555555-callee",
+          "role": "from",
+          "from": "+919000000001",
+          "to": "+919000000002",
+          "status": "completed",
+          "on_call_duration_secs": 32,
+          "initiated_at": "2025-11-08T05:29:43Z",
+          "answered_at": "2025-11-08T05:29:51Z",
+          "hangup_at": "2025-11-08T05:30:23Z",
+          "hangup_cause": "Normal Hangup",
+          "sip_code": 200,
+          "answered_by": null
+        }
+      ]
     }
   ]
 }

@@ -168,6 +168,7 @@
                 "pages": [
                   "telephony/apis/answer-url",
                   "telephony/apis/incoming-calls",
+                  "telephony/apis/click-to-call",
                   "telephony/apis/multiple-participants",
                   "telephony/apis/number-masking",
                   "telephony/apis/call-blasting",
@@ -202,6 +203,15 @@
                   "telephony/concepts/calling-engine",
                   "telephony/concepts/channels",
                   "telephony/concepts/security-and-compliance"
+                ]
+              },
+              {
+                "group": "API Reference",
+                "icon": "code",
+                "pages": [
+                  "telephony/calls/connect",
+                  "telephony/calls/get-call",
+                  "telephony/calls/end-call"
                 ]
               }
             ]

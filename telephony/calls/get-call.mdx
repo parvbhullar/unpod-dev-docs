@@ -1,0 +1,82 @@
+---
+title: 'Get a Call'
+icon: 'phone'
+description: 'See the state of a live call and each person on it'
+openapi: 'GET /api/v2/platform/sbc/v1/calls/{call_id}'
+---
+
+Returns a live call and its legs, one per person. Use the `call_id` from
+[Connect Two Numbers](/telephony/calls/connect) or `calls.create`.
+
+<Note>
+**Your org needs the Call API enabled to use this endpoint.** It is off by default, so ask
+the Unpod team to enable it. Until then, every request returns `403 call_api_disabled`.
+
+You also need an API token and Org-Handle: see [Credentials](/telephony/introduction#credentials).
+</Note>
+
+### Response
+
+The fields most apps need. The response also carries others.
+
+| Field | Description |
+| --- | --- |
+| `call_id` | Id of the call |
+| `state` | `queued`, `initiated`, `ringing` or `talking`. On a connect call, `talking` starts when `from` answers |
+| `bridged_with` | Set once two people are connected: the id of the second leg |
+| `legs[].leg_id` | Id of the leg |
+| `legs[].role` | `from` or `to` on a connect call; otherwise the `role` you set |
+| `legs[].state` | `initiated`, `ringing`, `early_media`, `answered` or `hungup` |
+| `metadata` | The metadata you set on the call |
+
+Once the call ends there is no `state`: you get the recording summary instead (see
+[Recording](/telephony/apis/recording)). For how a finished call went, use
+[Call Logs](/telephony/calls/call-logs).
+
+<ResponseExample>
+
+```json 200
+{
+  "call_id": "11111111-2222-4333-8444-555555555555",
+  "state": "talking",
+  "direction": "outbound",
+  "bridged_with": "66666666-7777-4888-9999-aaaaaaaaaaaa",
+  "legs": [
+    {
+      "leg_id": "11111111-2222-4333-8444-555555555555-callee",
+      "role": "from",
+      "from": "+919000000001",
+      "to": "+919000000002",
+      "state": "answered"
+    },
+    {
+      "leg_id": "66666666-7777-4888-9999-aaaaaaaaaaaa",
+      "role": "to",
+      "from": "+919000000001",
+      "to": "+919000000003",
+      "state": "answered"
+    }
+  ],
+  "metadata": {
+    "connect": "true",
+    "custom_field": "lead_42"
+  }
+}
+```
+
+```json 404
+{
+  "detail": "not_found"
+}
+```
+
+</ResponseExample>
+
+```bash cURL
+curl -s "https://unpod.dev/api/v2/platform/sbc/v1/calls/$CALL_ID" \
+  -H "Authorization: Token $UNPOD_PLATFORM_TOKEN" \
+  -H "Org-Handle: $UNPOD_ORG_HANDLE"
+```
+
+A `404` means the id isn't a call of your org. It can also come back for a moment right after
+a call starts or ends.

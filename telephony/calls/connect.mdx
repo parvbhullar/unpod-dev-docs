@@ -1,0 +1,199 @@
+---
+title: 'Connect Two Numbers'
+icon: 'phone-forwarded'
+description: 'Ring one number, then a second, and connect them in one call'
+openapi: 'POST /api/v2/platform/sbc/v1/calls/connect'
+---
+
+Rings `from`. When `from` answers, rings `to` and connects the two. Both see `caller_id`.
+For a walkthrough, see [Click to Call](/telephony/apis/click-to-call).
+
+<Note>
+**Your org needs the Call API enabled to use this endpoint.** It is off by default, so ask
+the Unpod team to enable it. Until then, every request returns `403 call_api_disabled`.
+
+You also need an API token and Org-Handle: see [Credentials](/telephony/introduction#credentials).
+</Note>
+
+### Test it from this page
+
+Click **Try it** at the top of the page and fill in:
+
+1. **Authorization**: the word `Token`, a space, then your API key: `Token <your-api-key>`.
+2. **Org-Handle**: your org handle, without the `@`.
+3. **from** and **to**: two phones you can answer. **caller_id**: your Unpod number.
+
+Click **Send**. The `from` phone rings; answer it, and the `to` phone rings. Copy the
+`call_id` from the response to check the call with
+[Get a Call](/telephony/calls/get-call) or hang up with
+[End a Call](/telephony/calls/end-call).
+
+<Warning>
+**Send** places a real call, billed to your org.
+</Warning>
+
+### Headers
+
+| Name | Required | Description |
+| --- | --- | --- |
+| `Authorization` | Yes | `Token <your-api-key>` |
+| `Org-Handle` | Yes | Organization domain handle |
+| `Content-Type` | Yes | `application/json` |
+| `Idempotency-Key` | No | At most 128 characters. A repeat with the same key within 24 hours returns the first result instead of dialing again |
+
+### Request body
+
+Phone numbers are E.164. Every URL must be public.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `from` | string | **Required.** The number rung first |
+| `to` | string | **Required.** The number rung when `from` answers. Must differ from `from` |
+| `caller_id` | string | **Required.** Your org's number, shown to both |
+| `ring_timeout` | integer | Seconds each phone may ring, 1-120 (default 45) |
+| `to_ring_timeout` | integer | Seconds `to` may ring, 1-120 (default: `ring_timeout`) |
+| `time_limit` | integer | Longest call in seconds, 1-14400, counted from `from`'s answer (default 14400, 4 hours) |
+| `wait_url` | string | What `from` hears while `to` rings: `real` (ringback, default), `none` (silence) or an https audio URL |
+| `to_failed_playback_url` | string | https audio played to `from` when `to` doesn't answer, before the call ends |
+| `start_playback_to` | string | `from`, `to` or `both`: who hears `start_playback_url` once both are connected. Set both fields or neither |
+| `start_playback_url` | string | https audio played once |
+| `record` | boolean | `true` records both legs, each in its own file. See [Get the recording](/telephony/apis/click-to-call#get-the-recording) |
+| `recording_callback_url` | string | https URL that gets a recording event for each answered leg |
+| `stream_url` | string | `wss://` URL that receives the call's audio, both directions, listen-only. Needs audio streaming switched on for your org |
+| `stream_begin` | string | `to_answer` (default) or `from_answer`: when the stream starts. Needs `stream_url` |
+| `status_callback_url` | string | https URL that gets the call's [events](/telephony/apis/webhooks) |
+| `status_callback_format` | string | `form` (default) or `json` |
+| `status_callback_events` | string | Comma-separated: `mpc-state-changes`, `participant-state-changes`, `leg-state-changes` (default: all) |
+| `metadata` | object | String values, returned on the call and its events |
+| `custom_field` | string | One value of at most 128 characters, returned as `metadata.custom_field` |
+| `caller_name` | string | Caller name sent to `from`. Many mobile networks don't show it |
+| `friendly_name` | string | A label for the call, returned as `metadata.friendly_name` |
+
+### Response
+
+`202` means the call was accepted, not answered.
+
+| Field | Description |
+| --- | --- |
+| `call_id` | Id of the whole call |
+| `state` | `initiated`, or `queued` when your org's call rate is full and the call is waiting its turn |
+| `queue_position` | Place in the queue. Only when `state` is `queued` |
+| `direction` | Always `outbound` |
+| `legs` | The `from` leg (`<call_id>-callee`). The `to` leg appears in [Get a Call](/telephony/calls/get-call) once it is dialed |
+| `metadata` | Your metadata, plus `connect: "true"` |
+
+<ResponseExample>
+
+```json 202
+{
+  "call_id": "11111111-2222-4333-8444-555555555555",
+  "state": "initiated",
+  "direction": "outbound",
+  "legs": [
+    {
+      "leg_id": "11111111-2222-4333-8444-555555555555-callee",
+      "call_id": "11111111-2222-4333-8444-555555555555",
+      "role": "from",
+      "from": "+919000000001",
+      "to": "+919000000002",
+      "state": "initiated",
+      "initiated_at": "2026-12-29T09:10:00.120000+00:00"
+    }
+  ],
+  "metadata": {
+    "connect": "true",
+    "custom_field": "lead_42"
+  }
+}
+```
+
+```json 400
+{
+  "detail": "caller_id_not_owned",
+  "message": "caller_id must be one of the organization's numbers"
+}
+```
+
+```json 403
+{
+  "detail": "call_api_disabled"
+}
+```
+
+```json 429
+{
+  "code": "too_many_requests",
+  "error": "rate limit reached: 20/20 calls in the last 10 s",
+  "limit": "calls_per_window",
+  "limit_value": 20,
+  "window_secs": 10,
+  "retry_after_s": 4
+}
+```
+
+</ResponseExample>
+
+```bash cURL
+curl -s -X POST "https://unpod.dev/api/v2/platform/sbc/v1/calls/connect" \
+  -H "Authorization: Token $UNPOD_PLATFORM_TOKEN" \
+  -H "Org-Handle: $UNPOD_ORG_HANDLE" \
+  -H "Idempotency-Key: $(uuidgen)" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "from": "+919000000002",
+    "to": "+919000000003",
+    "caller_id": "+919000000001",
+    "ring_timeout": 30,
+    "to_ring_timeout": 40,
+    "record": true,
+    "status_callback_url": "https://your-app.com/call-status",
+    "custom_field": "lead_42"
+  }'
+```
+
+```python Python
+from unpod import Client
+
+with Client() as client:
+    call = client.telephony.calls.connect(
+        "+919000000002",  # from: rung first
+        "+919000000003",  # to: rung when from answers
+        "+919000000001",  # caller_id: your Unpod number
+        ring_timeout=30,
+        to_ring_timeout=40,
+        record=True,
+        status_callback_url="https://your-app.com/call-status",
+        custom_field="lead_42",
+    )
+    print(call.call_id, call.state)
+```
+
+### Errors
+
+The code is in `code` or, when Unpod refuses the request before the calling engine sees it,
+in `detail`. The SDK gives you either one as `TelephonyAPIError.code`.
+
+| Status | Code | Meaning |
+| --- | --- | --- |
+| 400 | `bad_request` | A field is missing or invalid; the message names it |
+| 400 | `caller_id_not_owned` | `caller_id` is missing or isn't one of your org's numbers |
+| 400 | `invalid_url` | A URL isn't public, or isn't https (`wss://` for `stream_url`) |
+| 400 | `not_supported` | `machine_detection`, `recording_channels: "single"` and `recording_format: "mp3"` aren't available yet |
+| 401 | - | The API key is missing or wrong |
+| 402 | - | Billing blocks new calls for your org |
+| 403 | `call_api_disabled` | The Call API isn't enabled for your org. Ask the Unpod team to enable it |
+| 403 | `forbidden` | The message says why: `caller_id` isn't attached for API calls, `from` is an international number and your org doesn't allow them, audio streaming is off (with `stream_url`), or all your channels are busy |
+| 409 | `conflict` | A request with the same `Idempotency-Key` is still being processed |
+| 429 | `too_many_requests` | Your org's call rate limit. Wait for `Retry-After` seconds and send it again |
+| 429 | - | More than 60 requests a minute for your org, across `create`, `connect` and `add_participant` |
+| 503 | `node_capacity` | Unpod is at capacity. Wait for `Retry-After` seconds and send it again |
+
+A call that is accepted but not answered is not an error here. Its outcome is in the
+`Hangup` event and the [call record](/telephony/apis/click-to-call#after-it-ends).
+
+### Limits
+
+A connect counts as **one** call toward your call rate and uses **two** channels: one for
+`from`, and a second when `to` is dialed. If no channel is free at that point, `to` isn't
+rung and the call ends as if `to` hadn't answered. The same happens when `to` is an
+international number and your org doesn't allow them.

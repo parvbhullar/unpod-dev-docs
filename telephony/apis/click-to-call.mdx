@@ -1,0 +1,266 @@
+---
+title: 'Click to Call'
+icon: 'phone-forwarded'
+description: 'Connect two phone numbers with one request'
+---
+
+A user clicks **Call** in your CRM, help desk or website. Unpod rings your agent first. When
+the agent answers, Unpod rings the customer and connects the two. Both see your Unpod
+number, never each other's.
+
+It takes one request, `POST /sbc/v1/calls/connect` (`calls.connect` in the SDK). You don't
+need a webhook server or an answer URL.
+
+<Note>
+**Your org needs the Call API enabled to use this feature.** It is in preview and off by
+default, so ask the Unpod team to enable it for your org. Until then, every request returns
+`403 call_api_disabled`.
+</Note>
+
+## How it works
+
+<div className="ud" role="img" aria-label="Click to call sequence: your app sends one connect request, Unpod rings the agent, the agent answers, Unpod rings the customer, the customer answers and the two talk, then either person hangs up and the call ends for both">
+  <ol className="ud-seq">
+    <li><div className="ud-seq__who"><span className="ud-chip is-you">Your app</span> → <span className="ud-chip">Unpod</span></div><div className="ud-seq__t"><code>calls.connect(agent, customer, caller_id)</code></div></li>
+    <li><div className="ud-seq__who"><span className="ud-chip">Unpod</span> → <span className="ud-chip is-ext">Agent's phone</span></div><div className="ud-seq__t">Rings, showing your Unpod number.</div></li>
+    <li><div className="ud-seq__who"><span className="ud-chip">Unpod</span> → <span className="ud-chip is-ext">Customer's phone</span></div><div className="ud-seq__t">Rings once the agent answers. The agent hears ringing.</div></li>
+    <li><div className="ud-seq__who"><span className="ud-chip is-ext">Agent's phone</span> ↔ <span className="ud-chip is-ext">Customer's phone</span></div><div className="ud-seq__t">The customer answers and they talk.</div></li>
+    <li><div className="ud-seq__who"><span className="ud-chip">Unpod</span></div><div className="ud-seq__t">Either person hangs up and the call ends for both.</div></li>
+  </ol>
+</div>
+
+The three numbers in the request:
+
+| Field | Who | Notes |
+| --- | --- | --- |
+| `from` | The person rung **first**, usually your agent | Any phone number |
+| `to` | The person rung **second**, usually the customer | Rung only after `from` answers |
+| `caller_id` | Your Unpod number | Shown to both people. Must be one of your org's numbers |
+
+<Warning>
+`from` is not your Unpod number here. In `calls.create`, `from` is the number that shows as
+the caller; in `calls.connect` that is `caller_id`.
+</Warning>
+
+## Connect two people
+
+Export your [credentials](/telephony/introduction#credentials) and have an
+[Unpod number](/telephony/apis/numbers) attached as `human_call`. The Python sample needs
+Python 3.12+ and `pip install "unpod>=0.7.3"`.
+
+Set the base URL too. Without it, the SDK uses an old host that no longer works:
+
+```bash
+export UNPOD_BASE_URL=https://unpod.dev
+```
+
+<CodeGroup>
+```python Python
+from unpod import Client
+
+AGENT = "+919000000002"      # rung first
+CUSTOMER = "+919000000003"   # rung when the agent answers
+CALLER_ID = "+919000000001"  # your Unpod number, shown to both
+
+with Client() as client:
+    call = client.telephony.calls.connect(
+        AGENT,
+        CUSTOMER,
+        CALLER_ID,
+        ring_timeout=30,
+        record=True,
+        custom_field="lead_42",
+    )
+    print(call.call_id, call.state)
+```
+
+```bash cURL
+curl -s -X POST "https://unpod.dev/api/v2/platform/sbc/v1/calls/connect" \
+  -H "Authorization: Token $UNPOD_PLATFORM_TOKEN" -H "Org-Handle: $UNPOD_ORG_HANDLE" \
+  -H "Idempotency-Key: $(uuidgen)" -H "Content-Type: application/json" \
+  -d '{"from": "+919000000002",
+       "to": "+919000000003",
+       "caller_id": "+919000000001",
+       "ring_timeout": 30,
+       "record": true,
+       "custom_field": "lead_42"}'
+```
+</CodeGroup>
+
+The request returns `202` right away, while the agent's phone starts to ring. Save the
+`call_id`: every later request, event and record uses it.
+
+## Add it to your app
+
+Keep your API key on your server. The button calls your backend, and your backend calls
+Unpod:
+
+```python app.py
+from fastapi import Depends, FastAPI, HTTPException
+from pydantic import BaseModel
+from unpod import AsyncClient
+from unpod.telephony import TelephonyAPIError
+
+CALLER_ID = "+919000000001"  # your Unpod number
+AGENT_PHONES = {"agent_7": "+919000000002"}   # from your database
+LEAD_PHONES = {"lead_42": "+919000000003"}    # from your database
+
+app = FastAPI()
+client = AsyncClient()  # one client, reused for every request
+
+
+def signed_in_agent() -> str:
+    """Return the signed-in agent's id from your own login system."""
+    raise HTTPException(401)
+
+
+class Click(BaseModel):
+    lead_id: str
+    click_id: str  # a new random id for each click, made by the browser
+
+
+@app.post("/click-to-call")
+async def click_to_call(click: Click, agent_id: str = Depends(signed_in_agent)):
+    agent, customer = AGENT_PHONES.get(agent_id), LEAD_PHONES.get(click.lead_id)
+    if not agent or not customer:
+        raise HTTPException(404)
+    try:
+        call = await client.telephony.calls.connect(
+            agent,
+            customer,
+            CALLER_ID,
+            custom_field=click.lead_id,
+            idempotency_key=click.click_id,  # a retried click never dials twice
+        )
+    except TelephonyAPIError as e:
+        print("connect failed:", e.status_code, e.code, e.message)
+        raise HTTPException(429 if e.status_code == 429 else 502)
+    return {"call_id": call.call_id}
+```
+
+In the page, the button sends one request. Make the `click_id` once per click, so a retry of
+the same click reuses it:
+
+```js
+callButton.onclick = async () => {
+  callButton.disabled = true;
+  const resp = await fetch("/click-to-call", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ lead_id: "lead_42", click_id: crypto.randomUUID() }),
+  });
+  callButton.disabled = false;
+  if (!resp.ok) console.error("Could not start the call", resp.status);
+};
+```
+
+Replace `signed_in_agent` with your own login check; as written it refuses every request.
+Take lead ids from the browser, not phone numbers: a route that dials any number it is given
+lets anyone place calls on your account.
+
+## What happens in each case
+
+| Case | Result |
+| --- | --- |
+| Agent doesn't answer, or is busy | The call ends. The customer is never rung |
+| Customer doesn't answer, or is busy | The agent hears `to_failed_playback_url` if you set it, then the call ends |
+| Either person hangs up | The call ends for both |
+| `time_limit` is reached | The call ends for both. It is counted from the agent's answer |
+| You end the call | Both phones hang up, and a phone still ringing stops |
+
+To end a call from your app, use `calls.end(call_id)` or
+[`DELETE /sbc/v1/calls/{call_id}`](/telephony/calls/end-call).
+
+## Follow the call
+
+### While it's live
+
+`calls.get(call_id)` shows each person as a leg, with `role` `from` or `to`. `state` becomes
+`talking` as soon as the **agent** answers. The two are connected once `bridged_with` is set:
+
+```python
+call = client.telephony.calls.get(call_id)
+print("connected" if call.bridged_with else call.state)
+for leg in call.legs:
+    print(leg.role, leg.to, leg.state)
+```
+
+### With webhooks
+
+Set `status_callback_url` to get `Initiated`, `Ringing`, `Answered` and `Hangup` for each
+person. `Ringing` isn't always sent, so don't wait for it. `ev.call_id` is the same on all of
+them; `ev.role` says who it is about:
+
+| Event | `ev.role` | Meaning |
+| --- | --- | --- |
+| `Answered` | `from` | The agent picked up. Unpod now rings the customer |
+| `Answered` | `to` | The customer picked up. They are talking |
+| `Hangup` | `from` | The agent's leg ended. If it was never answered, the customer wasn't rung |
+| `Hangup` | `to` | The customer's leg ended. `ev.hangup_cause` says why, for example `Busy Line` |
+
+The URL also gets events about the call as a whole, such as `MPCStart` and
+`ParticipantJoin`. Ignore them, or pass `status_callback_events="leg-state-changes"` to get
+only the events about each person's leg.
+
+Signature checks, retries and all fields are in [Webhooks](/telephony/apis/webhooks).
+
+### After it ends
+
+The call record lists both legs. It reaches Unpod within about 5 minutes of the call's end;
+until then the SDK raises `TelephonyAPIError` with status 404 and the REST list is empty.
+
+<CodeGroup>
+```python Python
+rec = client.telephony.records.get(call_id)
+print("talked for", rec.conversation_duration_secs, "s")
+for leg in rec.legs:
+    print(leg.role, leg.status, leg.on_call_duration_secs, leg.hangup_cause)
+```
+
+```bash cURL
+curl -s "https://unpod.dev/api/v2/platform/cdr/?call_id=$CALL_ID" \
+  -H "Authorization: Token $UNPOD_PLATFORM_TOKEN" -H "Org-Handle: $UNPOD_ORG_HANDLE"
+```
+</CodeGroup>
+
+- `conversation_duration_secs` is how long the two were connected. It is `0` when the
+  customer never answered, even though the agent did.
+- Each leg's `status` is `completed`, `busy`, `no-answer`, `canceled` or `failed`.
+- The customer's leg also has its own record, with `parent_call_id` set to your `call_id`.
+  Skip records that have a `parent_call_id` when you count calls.
+
+### Get the recording
+
+With `record=True`, each person's leg is recorded on its own, and each file has two channels:
+that person, and what they hear.
+
+- `get_recording(call_id)` returns the agent's leg. It covers the whole call, including the
+  time the customer's phone was ringing.
+- `get_recording(leg_id)` returns the customer's leg. Use the `leg_id` of the leg with role
+  `to`.
+
+`recording_callback_url` gets one event per answered leg. To download the audio, see
+[Recording](/telephony/apis/recording#download-the-audio).
+
+## Common options
+
+| To do this | Set |
+| --- | --- |
+| Give the customer longer to answer than the agent | `ring_timeout` for the agent, `to_ring_timeout` for the customer |
+| Play your own sound to the agent while the customer's phone rings | `wait_url` |
+| Tell the agent that the customer didn't pick up | `to_failed_playback_url` |
+| Say "this call is recorded" once both are connected | `start_playback_to="both"` with `start_playback_url` |
+| Send live audio to your server, for example for transcription | `stream_url`, a `wss://` URL |
+| Find the call again in your own system | `custom_field` or `metadata` |
+
+Every field, default and error is in the
+[Connect Two Numbers reference](/telephony/calls/connect), where you can also place a test
+call from the page.
+
+## Connect, or build it yourself?
+
+Use `connect` when one person should be rung after the other and the call is over when
+either leaves. Use [Number Masking](/telephony/apis/number-masking) or
+[Multiple Participants](/telephony/apis/multiple-participants) when your app has to decide
+something in between, such as whom to dial once the agent answers, or when the agent should
+stay on the line after the customer leaves.

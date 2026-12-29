@@ -13,6 +13,11 @@ call yet, read [Multiple Participants](/telephony/apis/multiple-participants) fi
 page is the production version: everything happens on events, and the call ends as soon as
 either person is gone.
 
+<Tip>
+Only need to ring one person, then the other, and connect them?
+[Click to Call](/telephony/apis/click-to-call) does it in one request, with no event handler.
+</Tip>
+
 ## The flow
 
 1. Your backend dials the **agent** with `create`, with `role="agent"`, `record=True`, a
