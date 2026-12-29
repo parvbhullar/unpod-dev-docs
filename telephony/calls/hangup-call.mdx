@@ -1,0 +1,17 @@
+---
+title: 'Hang Up'
+icon: 'phone-off'
+description: 'End a live call, with a reason'
+openapi: 'POST /api/v2/platform/sbc/v1/calls/{call_id}/hangup'
+---
+
+Works on a live call. Start one with [Create a Call](/telephony/calls/create-call) or [Connect Two Numbers](/telephony/calls/connect), then paste its `call_id`.
+
+Hangs up everyone. Unlike [End a Call](/telephony/calls/end-call), it takes a reason and answers `404` once the call has ended.
+
+<Note>
+**Your org needs the Call API enabled.** Until then this returns `403 call_api_disabled`. See
+[how to use the playground](/telephony/playground).
+</Note>
+
+Full guide: [Call Control](/telephony/apis/call-control#inspect-and-end-calls).

@@ -134,20 +134,6 @@
                     ]
                   }
                 ]
-              },
-              {
-                "group": "API Reference",
-                "icon": "code",
-                "pages": [
-                  "telephony/numbers/list-numbers",
-                  "telephony/trunks/list-trunks",
-                  "telephony/trunks/create-trunk",
-                  "telephony/trunks/get-trunk",
-                  "telephony/trunks/attach-numbers",
-                  "telephony/trunks/detach-numbers",
-                  "telephony/trunks/delete-trunk",
-                  "telephony/calls/overview"
-                ]
               }
             ]
           },
@@ -175,7 +161,6 @@
                   "telephony/apis/recording",
                   "telephony/apis/call-control",
                   "telephony/apis/webhooks",
-                  "telephony/calls/call-logs",
                   "telephony/apis/migrate-from-plivo"
                 ]
               },
@@ -204,14 +189,124 @@
                   "telephony/concepts/channels",
                   "telephony/concepts/security-and-compliance"
                 ]
+              }
+            ]
+          },
+          {
+            "tab": "API Playground",
+            "groups": [
+              {
+                "group": "Start here",
+                "icon": "flag",
+                "pages": [
+                  "telephony/playground"
+                ]
               },
               {
-                "group": "API Reference",
-                "icon": "code",
+                "group": "Make a call",
+                "icon": "phone-outgoing",
                 "pages": [
-                  "telephony/calls/connect",
+                  "telephony/calls/create-call",
+                  "telephony/calls/connect"
+                ]
+              },
+              {
+                "group": "Check and end calls",
+                "icon": "activity",
+                "pages": [
+                  "telephony/calls/list-calls",
                   "telephony/calls/get-call",
+                  "telephony/calls/hangup-call",
                   "telephony/calls/end-call"
+                ]
+              },
+              {
+                "group": "Talk to the caller",
+                "icon": "volume-2",
+                "pages": [
+                  "telephony/calls/speak",
+                  "telephony/calls/play-audio",
+                  "telephony/calls/stop-audio",
+                  "telephony/calls/send-dtmf"
+                ]
+              },
+              {
+                "group": "Add or transfer people",
+                "icon": "users",
+                "pages": [
+                  "telephony/calls/add-participant",
+                  "telephony/calls/remove-participant",
+                  "telephony/calls/transfer-call"
+                ]
+              },
+              {
+                "group": "Hold and mute",
+                "icon": "pause",
+                "pages": [
+                  "telephony/calls/hold",
+                  "telephony/calls/unhold",
+                  "telephony/calls/mute",
+                  "telephony/calls/unmute"
+                ]
+              },
+              {
+                "group": "Record a call",
+                "icon": "circle-dot",
+                "pages": [
+                  "telephony/calls/start-recording",
+                  "telephony/calls/pause-recording",
+                  "telephony/calls/resume-recording",
+                  "telephony/calls/stop-recording",
+                  "telephony/calls/get-recording"
+                ]
+              },
+              {
+                "group": "Stream live audio",
+                "icon": "audio-waveform",
+                "pages": [
+                  "telephony/calls/start-stream",
+                  "telephony/calls/list-streams",
+                  "telephony/calls/get-stream",
+                  "telephony/calls/stop-stream",
+                  "telephony/calls/stop-streams"
+                ]
+              },
+              {
+                "group": "Answer incoming calls",
+                "icon": "phone-incoming",
+                "pages": [
+                  "telephony/numbers/get-inbound",
+                  "telephony/numbers/set-inbound"
+                ]
+              },
+              {
+                "group": "Set up numbers",
+                "icon": "hash",
+                "pages": [
+                  "telephony/numbers/list-numbers",
+                  "telephony/numbers/attach-numbers",
+                  "telephony/numbers/detach-numbers",
+                  "telephony/numbers/reassign-number",
+                  "telephony/calls/overview"
+                ]
+              },
+              {
+                "group": "Connect your carrier",
+                "icon": "git-branch",
+                "pages": [
+                  "telephony/trunks/list-trunks",
+                  "telephony/trunks/create-trunk",
+                  "telephony/trunks/get-trunk",
+                  "telephony/trunks/attach-numbers",
+                  "telephony/trunks/detach-numbers",
+                  "telephony/trunks/delete-trunk"
+                ]
+              },
+              {
+                "group": "See what happened",
+                "icon": "file-text",
+                "pages": [
+                  "telephony/calls/call-logs"
                 ]
               }
             ]

@@ -1,0 +1,14 @@
+---
+title: 'Detach Numbers'
+icon: 'unlink'
+description: 'Free a number from its agent or app'
+openapi: 'POST /api/v2/platform/telephony/numbers/detach/'
+---
+
+The number goes back to `NOT_ASSIGNED`; it isn't deleted.
+
+<Warning>
+Calls to a detached number stop being answered.
+</Warning>
+
+Full guide: [Get a Number](/telephony/apis/numbers).

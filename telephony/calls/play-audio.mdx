@@ -1,0 +1,19 @@
+---
+title: 'Play Audio'
+icon: 'volume-2'
+description: 'Play a sound file on the call'
+openapi: 'POST /api/v2/platform/sbc/v1/calls/{call_id}/play'
+---
+
+Works on a live call. Start one with [Create a Call](/telephony/calls/create-call) or [Connect Two Numbers](/telephony/calls/connect), then paste its `call_id`.
+
+In **Try it**, open `source`, pick `url` as the `type` and paste your file's address.
+
+Audio stops by itself at the end, or with [Stop Audio](/telephony/calls/stop-audio).
+
+<Note>
+**Your org needs the Call API enabled.** Until then this returns `403 call_api_disabled`. See
+[how to use the playground](/telephony/playground).
+</Note>
+
+Full guide: [Play audio and speak](/telephony/apis/call-control#play-audio-and-speak).

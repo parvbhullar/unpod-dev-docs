@@ -1,0 +1,15 @@
+---
+title: 'Pause Recording'
+icon: 'circle-pause'
+description: 'Leave out a private moment'
+openapi: 'POST /api/v2/platform/sbc/v1/calls/{call_id}/record/pause'
+---
+
+For example while a customer reads out card details. The paused time is silent in the file. `409` means the call isn't being recorded or is already paused.
+
+<Note>
+**Your org needs the Call API enabled.** Until then this returns `403 call_api_disabled`. See
+[how to use the playground](/telephony/playground).
+</Note>
+
+Full guide: [Recording](/telephony/apis/recording#record-part-of-a-call).

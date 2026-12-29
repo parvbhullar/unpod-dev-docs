@@ -49,7 +49,7 @@ the same name (`from_` is `from`), and `idempotency_key` is the `Idempotency-Key
 | `role` | `str` | Label for this leg (`agent`, `customer`, ...), sent back as `Role` |
 | `caller_name` | `str` | Caller name shown where supported |
 | `friendly_name` | `str` | Your label for the leg |
-| `ring_timeout` | `int` 1-120 | Seconds to ring before giving up (default 30) |
+| `ring_timeout` | `int` 1-120 | Seconds to ring before giving up (default 45) |
 | `dial_music` | `str` | `"real"` (default ringback), `"none"` for silence, or a public https MP3 or WAV URL to play while the leg rings. See also [Multiple Participants](/telephony/apis/multiple-participants#play-a-ringing-sound-while-the-second-person-rings) |
 | `status_callback_url` | `str` | Public https URL for this leg's events. Its query string is echoed back |
 | `status_callback_method` | `"POST"` \| `"GET"` | `POST` only today: status callbacks are always POSTed, and `GET` is ignored |
@@ -266,7 +266,7 @@ curl -s -X POST "https://unpod.dev/api/v2/platform/sbc/v1/calls/$CALL_ID/hold" \
 | Method | Notes |
 | --- | --- |
 | `mute(call_id, leg)` / `unmute(call_id, leg)` | `POST .../mute` / `.../unmute`. Body `{"leg": "caller"}` or `{"leg": "callee"}` (required). `409` before the call's audio is set up |
-| `hold(call_id, *, leg_id)` / `unhold(call_id, *, leg_id)` → leg id | `POST .../hold` / `.../unhold`. Only the caller's leg of an inbound call: body `{}` or `{"leg_id": "caller"}`. A call you started with `create` answers `400`. The leg gets `Hold` / `Unhold` [events](/telephony/apis/webhooks#events) |
+| `hold(call_id, *, leg_id)` / `unhold(call_id, *, leg_id)` → leg id | `POST .../hold` / `.../unhold`. Holds the customer: the person you called on a `create` call (once answered, otherwise `409`), or the caller on an inbound call. They hear music, or your own file with `hold_music_url` in the `/hold` body. The leg gets `Hold` / `Unhold` [events](/telephony/apis/webhooks#events) |
 
 ## Inspect and end calls
 

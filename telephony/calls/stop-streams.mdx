@@ -1,0 +1,15 @@
+---
+title: 'Stop the Active Stream'
+icon: 'circle-stop'
+description: 'Stop streaming without a stream id'
+openapi: 'DELETE /api/v2/platform/sbc/v1/calls/{call_id}/stream'
+---
+
+The call goes on. `400` means no stream is running.
+
+<Note>
+**Your org needs the Call API enabled.** Until then this returns `403 call_api_disabled`. See
+[how to use the playground](/telephony/playground).
+</Note>
+
+Full guide: [Stream Reference](/telephony/apis/stream-reference#rest-stream-api).

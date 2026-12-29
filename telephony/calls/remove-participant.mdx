@@ -1,0 +1,15 @@
+---
+title: 'Remove a Person'
+icon: 'user-minus'
+description: 'Take one person off the call'
+openapi: 'DELETE /api/v2/platform/sbc/v1/calls/{call_id}/participants/{leg_id}'
+---
+
+The other person stays on the line. Removing the first person ends the whole call.
+
+<Note>
+**Your org needs the Call API enabled.** Until then this returns `403 call_api_disabled`. See
+[how to use the playground](/telephony/playground).
+</Note>
+
+Full guide: [Multiple Participants](/telephony/apis/multiple-participants#remove-a-participant).

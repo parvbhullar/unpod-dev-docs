@@ -1,0 +1,15 @@
+---
+title: 'Unmute'
+icon: 'mic'
+description: 'Let that side be heard again'
+openapi: 'POST /api/v2/platform/sbc/v1/calls/{call_id}/unmute'
+---
+
+Ends a [mute](/telephony/calls/mute).
+
+<Note>
+**Your org needs the Call API enabled.** Until then this returns `403 call_api_disabled`. See
+[how to use the playground](/telephony/playground).
+</Note>
+
+Full guide: [Hold and mute](/telephony/apis/call-control#hold-and-mute).

@@ -1,0 +1,17 @@
+---
+title: 'Start a Stream'
+icon: 'audio-waveform'
+description: "Send the call's audio to your server"
+openapi: 'POST /api/v2/platform/sbc/v1/calls/{call_id}/stream'
+---
+
+Works on a live call. Start one with [Create a Call](/telephony/calls/create-call) or [Connect Two Numbers](/telephony/calls/connect), then paste its `call_id`.
+
+Your org also needs audio streaming enabled, otherwise `403 audio_stream_disabled`. A call has one stream at a time.
+
+<Note>
+**Your org needs the Call API enabled.** Until then this returns `403 call_api_disabled`. See
+[how to use the playground](/telephony/playground).
+</Note>
+
+Full guide: [Stream Reference](/telephony/apis/stream-reference#rest-stream-api).

@@ -1,0 +1,47 @@
+---
+title: 'API Playground'
+sidebarTitle: 'How to use it'
+icon: 'play'
+description: 'Try every telephony API from your browser, by use case'
+---
+
+Every page in this tab has a **Try it** button. Fill in the form, press **Send** and see the
+real response, with matching code to copy.
+
+<Warning>
+The playground uses your **live** org. Calls ring real phones and are billed, and changes to
+numbers and trunks take effect at once.
+</Warning>
+
+## Before you start
+
+1. **API key and org handle.** Get both from [Credentials](/telephony/introduction#credentials).
+   - `Authorization` is the word `Token`, a space, then your key: `Token <your-api-key>`.
+   - `Org-Handle` is your org handle without the `@`.
+2. **Call API enabled.** Calls, recording and incoming call settings need it. Ask the Unpod
+   team; until then they return `403 call_api_disabled`.
+3. **A number.** [List Numbers](/telephony/numbers/list-numbers), then
+   [attach one](/telephony/numbers/attach-numbers) as `human_call`.
+
+## Try your first call
+
+1. [Create a Call](/telephony/calls/create-call) to your own phone and answer it.
+2. Copy the `call_id` from the response.
+3. Paste it into [Speak Text](/telephony/calls/speak) and hear the message.
+4. Press **Send** on [End a Call](/telephony/calls/end-call) with the same `call_id`.
+
+## Find an API by what you want to do
+
+| Use case | What you can do | APIs |
+| --- | --- | --- |
+| **Make a call** | Call one person, or ring two and connect them | [Create a Call](/telephony/calls/create-call), [Connect Two Numbers](/telephony/calls/connect) |
+| **Check and end calls** | See who is on a call and hang up | [List Live Calls](/telephony/calls/list-calls), [Get a Call](/telephony/calls/get-call), [Hang Up](/telephony/calls/hangup-call), [End a Call](/telephony/calls/end-call) |
+| **Talk to the caller** | Say a message, play a file, press keys | [Speak Text](/telephony/calls/speak), [Play Audio](/telephony/calls/play-audio), [Stop Audio](/telephony/calls/stop-audio), [Send Keypresses](/telephony/calls/send-dtmf) |
+| **Add or transfer people** | Bring in a second person or hand the call over | [Add a Person](/telephony/calls/add-participant), [Remove a Person](/telephony/calls/remove-participant), [Transfer](/telephony/calls/transfer-call) |
+| **Hold and mute** | Hold music, or silence one side | [Hold](/telephony/calls/hold), [Take Off Hold](/telephony/calls/unhold), [Mute](/telephony/calls/mute), [Unmute](/telephony/calls/unmute) |
+| **Record a call** | Start, pause and stop a recording, then find the file | [Start Recording](/telephony/calls/start-recording), [Pause Recording](/telephony/calls/pause-recording), [Resume Recording](/telephony/calls/resume-recording), [Stop Recording](/telephony/calls/stop-recording), [Get a Recording](/telephony/calls/get-recording) |
+| **Stream live audio** | Send the call's audio to your own server | [Start a Stream](/telephony/calls/start-stream), [List Streams](/telephony/calls/list-streams), [Get a Stream](/telephony/calls/get-stream), [Stop a Stream](/telephony/calls/stop-stream), [Stop the Active Stream](/telephony/calls/stop-streams) |
+| **Answer incoming calls** | Decide what happens when someone calls your number | [Get Incoming Call Settings](/telephony/numbers/get-inbound), [Set Incoming Call Settings](/telephony/numbers/set-inbound) |
+| **Set up numbers** | Find a number and choose who answers it | [List Numbers](/telephony/numbers/list-numbers), [Attach Numbers](/telephony/numbers/attach-numbers), [Detach Numbers](/telephony/numbers/detach-numbers), [Reassign a Number](/telephony/numbers/reassign-number), [Telephony Overview](/telephony/calls/overview) |
+| **Connect your carrier** | Use your own SIP carrier's numbers | [List Trunks](/telephony/trunks/list-trunks), [Create Trunk](/telephony/trunks/create-trunk), [Get Trunk](/telephony/trunks/get-trunk), [Attach Numbers to Trunk](/telephony/trunks/attach-numbers), [Detach Numbers from Trunk](/telephony/trunks/detach-numbers), [Delete Trunk](/telephony/trunks/delete-trunk) |
+| **See what happened** | Look up finished calls | [Call Detail Records (CDR)](/telephony/calls/call-logs) |

@@ -1,0 +1,17 @@
+---
+title: 'Send Keypresses'
+icon: 'keyboard'
+description: 'Press phone keys on the call'
+openapi: 'POST /api/v2/platform/sbc/v1/calls/{call_id}/dtmf'
+---
+
+Works on a live call. Start one with [Create a Call](/telephony/calls/create-call) or [Connect Two Numbers](/telephony/calls/connect), then paste its `call_id`.
+
+Use it to get through another company's phone menu.
+
+<Note>
+**Your org needs the Call API enabled.** Until then this returns `403 call_api_disabled`. See
+[how to use the playground](/telephony/playground).
+</Note>
+
+Full guide: [Call Control](/telephony/apis/call-control).

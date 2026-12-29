@@ -1,0 +1,12 @@
+---
+title: 'Attach Numbers'
+icon: 'link'
+description: 'Choose who answers a number: an agent or your app'
+openapi: 'POST /api/v2/platform/telephony/numbers/attach/'
+---
+
+Set `attach_type` to `human_call` when your own app controls the calls, or to `agent` with an `agent_id` when an Unpod agent answers. Only free numbers can be attached: find one with [List Numbers](/telephony/numbers/list-numbers).
+
+Each number reports its own result, so check `ok` on every row.
+
+Full guide: [Get a Number](/telephony/apis/numbers).

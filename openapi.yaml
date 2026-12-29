@@ -2028,7 +2028,6 @@ paths:
               example:
                 call_id: "11111111-2222-4333-8444-555555555555"
                 state: "talking"
-                direction: "outbound"
                 bridged_with: "66666666-7777-4888-9999-aaaaaaaaaaaa"
                 legs:
                   - leg_id: "11111111-2222-4333-8444-555555555555-callee"
@@ -2076,6 +2075,1520 @@ paths:
             application/json:
               example:
                 detail: "not_found"
+
+  /api/v2/platform/sbc/v1/calls:
+    post:
+      operationId: "createCall"
+      summary: "Create a Call"
+      tags:
+        - "Calls"
+      security:
+        - TokenAuth: []
+      parameters:
+        - $ref: "#/components/parameters/OrgHandle"
+        - name: "Idempotency-Key"
+          in: "header"
+          description: "A repeat with the same key returns the first result instead of dialing again."
+          schema:
+            type: "string"
+            maxLength: 128
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              required:
+                - "from"
+                - "to"
+              properties:
+                from:
+                  type: "string"
+                  description: "Your org's number, shown as the caller."
+                  example: "+919000000001"
+                to:
+                  type: "string"
+                  description: "Number to dial (E.164)."
+                  example: "+919000000002"
+                role:
+                  type: "string"
+                  description: "Your label for this person, sent back on events."
+                  example: "agent"
+                ring_timeout:
+                  type: "integer"
+                  description: "Seconds to ring."
+                  minimum: 1
+                  maximum: 120
+                  default: 45
+                time_limit:
+                  type: "integer"
+                  description: "Longest call in seconds once answered."
+                  minimum: 1
+                  maximum: 86400
+                  default: 14400
+                answer_url:
+                  type: "string"
+                  description: "https URL whose reply says what to do when this person answers."
+                answer_method:
+                  type: "string"
+                  description: "Method for answer_url."
+                  enum:
+                    - "POST"
+                    - "GET"
+                  default: "POST"
+                fallback_url:
+                  type: "string"
+                  description: "https URL used when answer_url fails. Needs answer_url."
+                fallback_method:
+                  type: "string"
+                  description: "Method for fallback_url."
+                  enum:
+                    - "POST"
+                    - "GET"
+                  default: "POST"
+                dial_music:
+                  type: "string"
+                  description: "What the other person hears while this one rings: real (ringback), none or an https audio URL."
+                  default: "real"
+                record:
+                  type: "boolean"
+                  description: "Record this leg."
+                record_participant_track:
+                  type: "boolean"
+                  description: "Also send per-person recording events. Needs record true."
+                recording_callback_url:
+                  type: "string"
+                  description: "https URL that gets the recording event."
+                status_callback_url:
+                  type: "string"
+                  description: "https URL that gets the call events."
+                status_callback_format:
+                  type: "string"
+                  description: "Body format of the events."
+                  enum:
+                    - "form"
+                    - "json"
+                  default: "form"
+                status_callback_events:
+                  type: "string"
+                  description: "Comma-separated: mpc-state-changes, participant-state-changes, leg-state-changes. Default: all."
+                metadata:
+                  type: "object"
+                  description: "String values, returned on the call and its events."
+                  additionalProperties:
+                    type: "string"
+                caller_name:
+                  type: "string"
+                  description: "Caller name, shown where the network supports it."
+                friendly_name:
+                  type: "string"
+                  description: "A label for the call."
+                sip_headers:
+                  type: "string"
+                  description: "k1=v1,k2=v2, sent to the carrier as X-PH-<name> headers. At most 10."
+                end_mpc_on_exit:
+                  type: "boolean"
+                  description: "End the whole call when this person leaves."
+                  default: false
+            example:
+              from: "+919000000001"
+              to: "+919000000002"
+              ring_timeout: 30
+      responses:
+        '202':
+          description: "Call accepted; the phone is being dialed (or the call is queued)"
+          content:
+            application/json:
+              example:
+                call_id: "11111111-2222-4333-8444-555555555555"
+                state: "initiated"
+                direction: "outbound"
+                legs:
+                  - leg_id: "11111111-2222-4333-8444-555555555555-callee"
+                    call_id: "11111111-2222-4333-8444-555555555555"
+                    role: "agent"
+                    from: "+919000000001"
+                    to: "+919000000002"
+                    state: "initiated"
+                    initiated_at: "2026-12-29T09:10:00.120000+00:00"
+        '400':
+          description: "A field is missing or invalid"
+          content:
+            application/json:
+              example:
+                code: "bad_request"
+                error: "The message names the field"
+        '401':
+          $ref: "#/components/responses/Unauthorized"
+        '403':
+          $ref: "#/components/responses/CallApiDisabled"
+    get:
+      operationId: "listCalls"
+      summary: "List Live Calls"
+      tags:
+        - "Calls"
+      security:
+        - TokenAuth: []
+      parameters:
+        - $ref: "#/components/parameters/OrgHandle"
+        - name: "page"
+          in: "query"
+          description: "Page number."
+          schema:
+            type: "integer"
+            default: 1
+        - name: "page_size"
+          in: "query"
+          description: "Calls per page."
+          schema:
+            type: "integer"
+            default: 20
+        - name: "status"
+          in: "query"
+          description: "ringing or talking."
+          schema:
+            type: "string"
+        - name: "direction"
+          in: "query"
+          description: "inbound or outbound."
+          schema:
+            type: "string"
+        - name: "number"
+          in: "query"
+          description: "Caller or callee contains this value."
+          schema:
+            type: "string"
+        - name: "since"
+          in: "query"
+          description: "Calls that started after this time (RFC 3339)."
+          schema:
+            type: "string"
+      responses:
+        '200':
+          description: "Live calls on this page"
+          content:
+            application/json:
+              example:
+                items:
+                  - call_id: "11111111-2222-4333-8444-555555555555"
+                    state: "talking"
+                    legs:
+                      - leg_id: "11111111-2222-4333-8444-555555555555-callee"
+                        call_id: "11111111-2222-4333-8444-555555555555"
+                        role: "agent"
+                        from: "+919000000001"
+                        to: "+919000000002"
+                        state: "answered"
+                        initiated_at: "2026-12-29T09:10:00.120000+00:00"
+                page: 1
+                page_size: 20
+                total: 1
+        '401':
+          $ref: "#/components/responses/Unauthorized"
+        '403':
+          $ref: "#/components/responses/CallApiDisabled"
+
+  /api/v2/platform/sbc/v1/calls/{call_id}/hangup:
+    post:
+      operationId: "hangupCall"
+      summary: "Hang Up"
+      tags:
+        - "Calls"
+      security:
+        - TokenAuth: []
+      parameters:
+        - $ref: "#/components/parameters/OrgHandle"
+        - name: "call_id"
+          in: "path"
+          required: true
+          description: "call_id returned when the call was created."
+          schema:
+            type: "string"
+            example: "11111111-2222-4333-8444-555555555555"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                reason:
+                  type: "string"
+                  description: "Why the call ends."
+                  enum:
+                    - "by_caller"
+                    - "by_callee"
+                    - "by_system"
+                    - "no_answer"
+                    - "rejected"
+                    - "canceled"
+                    - "failed"
+                code:
+                  type: "integer"
+                  description: "SIP status code to end the call with."
+            example:
+              reason: "by_system"
+      responses:
+        '200':
+          description: "Hanging up"
+          content:
+            application/json:
+              example:
+                message: "dispatched"
+        '400':
+          description: "A field is missing or invalid"
+          content:
+            application/json:
+              example:
+                code: "bad_request"
+                error: "The message names the field"
+        '401':
+          $ref: "#/components/responses/Unauthorized"
+        '403':
+          $ref: "#/components/responses/CallApiDisabled"
+        '404':
+          $ref: "#/components/responses/CallNotFound"
+
+  /api/v2/platform/sbc/v1/calls/{call_id}/speak:
+    post:
+      operationId: "speakOnCall"
+      summary: "Speak Text"
+      tags:
+        - "Calls"
+      security:
+        - TokenAuth: []
+      parameters:
+        - $ref: "#/components/parameters/OrgHandle"
+        - name: "call_id"
+          in: "path"
+          required: true
+          description: "call_id returned when the call was created."
+          schema:
+            type: "string"
+            example: "11111111-2222-4333-8444-555555555555"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              required:
+                - "text"
+              properties:
+                text:
+                  type: "string"
+                  description: "What to say."
+                  minLength: 1
+                  maxLength: 1000
+                  example: "Hello! Your order is on its way."
+                language:
+                  type: "string"
+                  description: "Language code, for example en-IN or hi-IN. Taken from the text when left out."
+                  example: "en-IN"
+                voice:
+                  type: "string"
+                  description: "Voice name. Default: the number's voice."
+                leg_id:
+                  type: "string"
+                  description: "Which person's leg: caller, callee or a leg_id. Default: everyone."
+                loop:
+                  type: "boolean"
+                  description: "Repeat until stopped."
+                  default: false
+            example:
+              text: "Hello! Your order is on its way."
+              language: "en-IN"
+      responses:
+        '202':
+          description: "Speaking"
+          content:
+            application/json:
+              example:
+                play_id: "play-1"
+        '400':
+          description: "A field is missing or invalid"
+          content:
+            application/json:
+              example:
+                code: "bad_request"
+                error: "The message names the field"
+        '401':
+          $ref: "#/components/responses/Unauthorized"
+        '403':
+          $ref: "#/components/responses/CallApiDisabled"
+        '404':
+          $ref: "#/components/responses/CallNotFound"
+
+  /api/v2/platform/sbc/v1/calls/{call_id}/play:
+    post:
+      operationId: "playAudio"
+      summary: "Play Audio"
+      tags:
+        - "Calls"
+      security:
+        - TokenAuth: []
+      parameters:
+        - $ref: "#/components/parameters/OrgHandle"
+        - name: "call_id"
+          in: "path"
+          required: true
+          description: "call_id returned when the call was created."
+          schema:
+            type: "string"
+            example: "11111111-2222-4333-8444-555555555555"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              required:
+                - "source"
+              properties:
+                source:
+                  type: "object"
+                  description: "The file to play."
+                  properties:
+                    type:
+                      type: "string"
+                      enum:
+                        - "url"
+                      default: "url"
+                      example: "url"
+                    url:
+                      type: "string"
+                      description: "Public https MP3 or WAV."
+                      example: "https://cdn.example.com/hold.mp3"
+                  required:
+                    - "type"
+                    - "url"
+                leg_id:
+                  type: "string"
+                  description: "Which person's leg: caller, callee or a leg_id. Default: everyone."
+                loop:
+                  type: "boolean"
+                  description: "Repeat until stopped. A number plays it that many times."
+                  default: false
+                length:
+                  type: "integer"
+                  description: "Stop after this many seconds."
+                  minimum: 1
+                interrupt_on_dtmf:
+                  type: "boolean"
+                  description: "Stop when a key is pressed."
+                  default: false
+                mix:
+                  type: "boolean"
+                  description: "Play over the call audio instead of replacing it."
+                  default: true
+            example:
+              source:
+                type: "url"
+                url: "https://cdn.example.com/hold.mp3"
+      responses:
+        '202':
+          description: "Playing"
+          content:
+            application/json:
+              example:
+                play_id: "play-1"
+        '400':
+          description: "A field is missing or invalid"
+          content:
+            application/json:
+              example:
+                code: "bad_request"
+                error: "The message names the field"
+        '401':
+          $ref: "#/components/responses/Unauthorized"
+        '403':
+          $ref: "#/components/responses/CallApiDisabled"
+        '404':
+          $ref: "#/components/responses/CallNotFound"
+    delete:
+      operationId: "stopAudio"
+      summary: "Stop Audio"
+      tags:
+        - "Calls"
+      security:
+        - TokenAuth: []
+      parameters:
+        - $ref: "#/components/parameters/OrgHandle"
+        - name: "call_id"
+          in: "path"
+          required: true
+          description: "call_id returned when the call was created."
+          schema:
+            type: "string"
+            example: "11111111-2222-4333-8444-555555555555"
+        - name: "play_id"
+          in: "query"
+          description: "Stop only this play."
+          schema:
+            type: "string"
+        - name: "leg_id"
+          in: "query"
+          description: "Stop only this person's audio."
+          schema:
+            type: "string"
+      responses:
+        '202':
+          description: "Stopped (no body)"
+        '401':
+          $ref: "#/components/responses/Unauthorized"
+        '403':
+          $ref: "#/components/responses/CallApiDisabled"
+        '404':
+          $ref: "#/components/responses/CallNotFound"
+
+  /api/v2/platform/sbc/v1/calls/{call_id}/dtmf:
+    post:
+      operationId: "sendDtmf"
+      summary: "Send Keypresses"
+      tags:
+        - "Calls"
+      security:
+        - TokenAuth: []
+      parameters:
+        - $ref: "#/components/parameters/OrgHandle"
+        - name: "call_id"
+          in: "path"
+          required: true
+          description: "call_id returned when the call was created."
+          schema:
+            type: "string"
+            example: "11111111-2222-4333-8444-555555555555"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              required:
+                - "digits"
+              properties:
+                digits:
+                  type: "string"
+                  description: "Keys to press: 0-9, A-D, * and #."
+                  example: "1234#"
+                leg:
+                  type: "string"
+                  description: "Who gets the tones. Default: the person you called, or the caller on an inbound call."
+                  enum:
+                    - "caller"
+                    - "callee"
+            example:
+              digits: "1234#"
+      responses:
+        '200':
+          description: "Sending the tones"
+          content:
+            application/json:
+              example:
+                message: "dispatched"
+        '400':
+          description: "A field is missing or invalid"
+          content:
+            application/json:
+              example:
+                code: "bad_request"
+                error: "The message names the field"
+        '401':
+          $ref: "#/components/responses/Unauthorized"
+        '403':
+          $ref: "#/components/responses/CallApiDisabled"
+        '404':
+          $ref: "#/components/responses/CallNotFound"
+
+  /api/v2/platform/sbc/v1/calls/{call_id}/participants:
+    post:
+      operationId: "addParticipant"
+      summary: "Add a Person"
+      tags:
+        - "Calls"
+      security:
+        - TokenAuth: []
+      parameters:
+        - $ref: "#/components/parameters/OrgHandle"
+        - name: "Idempotency-Key"
+          in: "header"
+          description: "A repeat with the same key returns the first result instead of dialing again."
+          schema:
+            type: "string"
+            maxLength: 128
+        - name: "call_id"
+          in: "path"
+          required: true
+          description: "call_id returned when the call was created."
+          schema:
+            type: "string"
+            example: "11111111-2222-4333-8444-555555555555"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              required:
+                - "from"
+                - "to"
+              properties:
+                from:
+                  type: "string"
+                  description: "Your org's number, shown as the caller."
+                  example: "+919000000001"
+                to:
+                  type: "string"
+                  description: "Number to dial (E.164)."
+                  example: "+919000000003"
+                role:
+                  type: "string"
+                  description: "Your label for this person, sent back on events."
+                  example: "customer"
+                ring_timeout:
+                  type: "integer"
+                  description: "Seconds to ring."
+                  minimum: 1
+                  maximum: 120
+                  default: 45
+                time_limit:
+                  type: "integer"
+                  description: "Longest call in seconds once answered."
+                  minimum: 1
+                  maximum: 86400
+                  default: 14400
+                answer_url:
+                  type: "string"
+                  description: "https URL whose reply says what to do when this person answers."
+                answer_method:
+                  type: "string"
+                  description: "Method for answer_url."
+                  enum:
+                    - "POST"
+                    - "GET"
+                  default: "POST"
+                fallback_url:
+                  type: "string"
+                  description: "https URL used when answer_url fails. Needs answer_url."
+                fallback_method:
+                  type: "string"
+                  description: "Method for fallback_url."
+                  enum:
+                    - "POST"
+                    - "GET"
+                  default: "POST"
+                dial_music:
+                  type: "string"
+                  description: "What the other person hears while this one rings: real (ringback), none or an https audio URL."
+                  default: "real"
+                record:
+                  type: "boolean"
+                  description: "Record this leg."
+                record_participant_track:
+                  type: "boolean"
+                  description: "Also send per-person recording events. Needs record true."
+                recording_callback_url:
+                  type: "string"
+                  description: "https URL that gets the recording event."
+                status_callback_url:
+                  type: "string"
+                  description: "https URL that gets the call events."
+                status_callback_format:
+                  type: "string"
+                  description: "Body format of the events."
+                  enum:
+                    - "form"
+                    - "json"
+                  default: "form"
+                status_callback_events:
+                  type: "string"
+                  description: "Comma-separated: mpc-state-changes, participant-state-changes, leg-state-changes. Default: all."
+                metadata:
+                  type: "object"
+                  description: "String values, returned on the call and its events."
+                  additionalProperties:
+                    type: "string"
+                caller_name:
+                  type: "string"
+                  description: "Caller name, shown where the network supports it."
+                friendly_name:
+                  type: "string"
+                  description: "A label for the call."
+                sip_headers:
+                  type: "string"
+                  description: "k1=v1,k2=v2, sent to the carrier as X-PH-<name> headers. At most 10."
+                end_mpc_on_exit:
+                  type: "boolean"
+                  description: "End the whole call when this person leaves."
+                  default: false
+            example:
+              from: "+919000000001"
+              to: "+919000000003"
+              role: "customer"
+      responses:
+        '202':
+          description: "The new person is being dialed"
+          content:
+            application/json:
+              example:
+                leg_id: "66666666-7777-4888-9999-aaaaaaaaaaaa"
+                call_id: "11111111-2222-4333-8444-555555555555"
+                role: "customer"
+                from: "+919000000001"
+                to: "+919000000003"
+                state: "initiated"
+                initiated_at: "2026-12-29T09:10:00.120000+00:00"
+        '400':
+          description: "A field is missing or invalid"
+          content:
+            application/json:
+              example:
+                code: "bad_request"
+                error: "The message names the field"
+        '401':
+          $ref: "#/components/responses/Unauthorized"
+        '403':
+          $ref: "#/components/responses/CallApiDisabled"
+        '404':
+          $ref: "#/components/responses/CallNotFound"
+
+  /api/v2/platform/sbc/v1/calls/{call_id}/participants/{leg_id}:
+    delete:
+      operationId: "removeParticipant"
+      summary: "Remove a Person"
+      tags:
+        - "Calls"
+      security:
+        - TokenAuth: []
+      parameters:
+        - $ref: "#/components/parameters/OrgHandle"
+        - name: "call_id"
+          in: "path"
+          required: true
+          description: "call_id returned when the call was created."
+          schema:
+            type: "string"
+            example: "11111111-2222-4333-8444-555555555555"
+        - name: "leg_id"
+          in: "path"
+          required: true
+          description: "leg_id of the person to remove."
+          schema:
+            type: "string"
+            example: "66666666-7777-4888-9999-aaaaaaaaaaaa"
+      responses:
+        '202':
+          description: "Hanging up that person (no body)"
+        '401':
+          $ref: "#/components/responses/Unauthorized"
+        '403':
+          $ref: "#/components/responses/CallApiDisabled"
+        '404':
+          $ref: "#/components/responses/CallNotFound"
+
+  /api/v2/platform/sbc/v1/calls/{call_id}/transfer:
+    post:
+      operationId: "transferCall"
+      summary: "Transfer"
+      tags:
+        - "Calls"
+      security:
+        - TokenAuth: []
+      parameters:
+        - $ref: "#/components/parameters/OrgHandle"
+        - name: "call_id"
+          in: "path"
+          required: true
+          description: "call_id returned when the call was created."
+          schema:
+            type: "string"
+            example: "11111111-2222-4333-8444-555555555555"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              required:
+                - "type"
+                - "target"
+              properties:
+                type:
+                  type: "string"
+                  description: "Only blind transfer is supported."
+                  enum:
+                    - "blind"
+                  default: "blind"
+                  example: "blind"
+                target:
+                  type: "string"
+                  description: "Number to transfer to (E.164)."
+                  example: "+919000000004"
+                leg:
+                  type: "string"
+                  description: "Who to transfer: callee is the person you called, caller is the person who called you."
+                  enum:
+                    - "caller"
+                    - "callee"
+                  default: "callee"
+            example:
+              type: "blind"
+              target: "+919000000004"
+      responses:
+        '200':
+          description: "Transferring"
+          content:
+            application/json:
+              example:
+                message: "dispatched"
+        '400':
+          description: "A field is missing or invalid"
+          content:
+            application/json:
+              example:
+                code: "bad_request"
+                error: "The message names the field"
+        '401':
+          $ref: "#/components/responses/Unauthorized"
+        '403':
+          $ref: "#/components/responses/CallApiDisabled"
+        '404':
+          $ref: "#/components/responses/CallNotFound"
+
+  /api/v2/platform/sbc/v1/calls/{call_id}/hold:
+    post:
+      operationId: "holdCall"
+      summary: "Hold"
+      tags:
+        - "Calls"
+      security:
+        - TokenAuth: []
+      parameters:
+        - $ref: "#/components/parameters/OrgHandle"
+        - name: "call_id"
+          in: "path"
+          required: true
+          description: "call_id returned when the call was created."
+          schema:
+            type: "string"
+            example: "11111111-2222-4333-8444-555555555555"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                hold_music_url:
+                  type: "string"
+                  description: "Public https MP3 or WAV. Default: built-in music."
+                leg_id:
+                  type: "string"
+                  description: "Only the customer can be held, so this can be left out."
+            example: {}
+      responses:
+        '202':
+          description: "On hold"
+          content:
+            application/json:
+              example:
+                leg_id: "11111111-2222-4333-8444-555555555555-callee"
+        '400':
+          description: "A field is missing or invalid"
+          content:
+            application/json:
+              example:
+                code: "bad_request"
+                error: "The message names the field"
+        '401':
+          $ref: "#/components/responses/Unauthorized"
+        '403':
+          $ref: "#/components/responses/CallApiDisabled"
+        '404':
+          $ref: "#/components/responses/CallNotFound"
+
+  /api/v2/platform/sbc/v1/calls/{call_id}/unhold:
+    post:
+      operationId: "unholdCall"
+      summary: "Take Off Hold"
+      tags:
+        - "Calls"
+      security:
+        - TokenAuth: []
+      parameters:
+        - $ref: "#/components/parameters/OrgHandle"
+        - name: "call_id"
+          in: "path"
+          required: true
+          description: "call_id returned when the call was created."
+          schema:
+            type: "string"
+            example: "11111111-2222-4333-8444-555555555555"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                leg_id:
+                  type: "string"
+                  description: "Only the customer can be held, so this can be left out."
+            example: {}
+      responses:
+        '202':
+          description: "Off hold"
+          content:
+            application/json:
+              example:
+                leg_id: "11111111-2222-4333-8444-555555555555-callee"
+        '400':
+          description: "A field is missing or invalid"
+          content:
+            application/json:
+              example:
+                code: "bad_request"
+                error: "The message names the field"
+        '401':
+          $ref: "#/components/responses/Unauthorized"
+        '403':
+          $ref: "#/components/responses/CallApiDisabled"
+        '404':
+          $ref: "#/components/responses/CallNotFound"
+
+  /api/v2/platform/sbc/v1/calls/{call_id}/mute:
+    post:
+      operationId: "muteCall"
+      summary: "Mute"
+      tags:
+        - "Calls"
+      security:
+        - TokenAuth: []
+      parameters:
+        - $ref: "#/components/parameters/OrgHandle"
+        - name: "call_id"
+          in: "path"
+          required: true
+          description: "call_id returned when the call was created."
+          schema:
+            type: "string"
+            example: "11111111-2222-4333-8444-555555555555"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              required:
+                - "leg"
+              properties:
+                leg:
+                  type: "string"
+                  description: "Who to mute: callee is the person you called, caller is the other side."
+                  enum:
+                    - "caller"
+                    - "callee"
+                  example: "callee"
+            example:
+              leg: "callee"
+      responses:
+        '200':
+          description: "Muted"
+          content:
+            application/json:
+              example:
+                call_id: "11111111-2222-4333-8444-555555555555"
+                leg: "callee"
+                muted: true
+        '400':
+          description: "A field is missing or invalid"
+          content:
+            application/json:
+              example:
+                code: "bad_request"
+                error: "The message names the field"
+        '401':
+          $ref: "#/components/responses/Unauthorized"
+        '403':
+          $ref: "#/components/responses/CallApiDisabled"
+        '404':
+          $ref: "#/components/responses/CallNotFound"
+
+  /api/v2/platform/sbc/v1/calls/{call_id}/unmute:
+    post:
+      operationId: "unmuteCall"
+      summary: "Unmute"
+      tags:
+        - "Calls"
+      security:
+        - TokenAuth: []
+      parameters:
+        - $ref: "#/components/parameters/OrgHandle"
+        - name: "call_id"
+          in: "path"
+          required: true
+          description: "call_id returned when the call was created."
+          schema:
+            type: "string"
+            example: "11111111-2222-4333-8444-555555555555"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              required:
+                - "leg"
+              properties:
+                leg:
+                  type: "string"
+                  description: "Who to unmute."
+                  enum:
+                    - "caller"
+                    - "callee"
+                  example: "callee"
+            example:
+              leg: "callee"
+      responses:
+        '200':
+          description: "Unmuted"
+          content:
+            application/json:
+              example:
+                call_id: "11111111-2222-4333-8444-555555555555"
+                leg: "callee"
+                muted: false
+        '400':
+          description: "A field is missing or invalid"
+          content:
+            application/json:
+              example:
+                code: "bad_request"
+                error: "The message names the field"
+        '401':
+          $ref: "#/components/responses/Unauthorized"
+        '403':
+          $ref: "#/components/responses/CallApiDisabled"
+        '404':
+          $ref: "#/components/responses/CallNotFound"
+
+  /api/v2/platform/sbc/v1/calls/{call_id}/record:
+    post:
+      operationId: "startRecording"
+      summary: "Start Recording"
+      tags:
+        - "Calls"
+      security:
+        - TokenAuth: []
+      parameters:
+        - $ref: "#/components/parameters/OrgHandle"
+        - name: "call_id"
+          in: "path"
+          required: true
+          description: "call_id returned when the call was created."
+          schema:
+            type: "string"
+            example: "11111111-2222-4333-8444-555555555555"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+            example: {}
+      responses:
+        '200':
+          description: "Recording"
+          content:
+            application/json:
+              example:
+                message: "dispatched"
+        '401':
+          $ref: "#/components/responses/Unauthorized"
+        '403':
+          $ref: "#/components/responses/CallApiDisabled"
+        '404':
+          $ref: "#/components/responses/CallNotFound"
+    delete:
+      operationId: "stopRecording"
+      summary: "Stop Recording"
+      tags:
+        - "Calls"
+      security:
+        - TokenAuth: []
+      parameters:
+        - $ref: "#/components/parameters/OrgHandle"
+        - name: "call_id"
+          in: "path"
+          required: true
+          description: "call_id returned when the call was created."
+          schema:
+            type: "string"
+            example: "11111111-2222-4333-8444-555555555555"
+      responses:
+        '204':
+          description: "Stopped (no body)"
+        '401':
+          $ref: "#/components/responses/Unauthorized"
+        '403':
+          $ref: "#/components/responses/CallApiDisabled"
+        '404':
+          $ref: "#/components/responses/CallNotFound"
+
+  /api/v2/platform/sbc/v1/calls/{call_id}/record/pause:
+    post:
+      operationId: "pauseRecording"
+      summary: "Pause Recording"
+      tags:
+        - "Calls"
+      security:
+        - TokenAuth: []
+      parameters:
+        - $ref: "#/components/parameters/OrgHandle"
+        - name: "call_id"
+          in: "path"
+          required: true
+          description: "call_id returned when the call was created."
+          schema:
+            type: "string"
+            example: "11111111-2222-4333-8444-555555555555"
+      responses:
+        '204':
+          description: "Paused (no body)"
+        '401':
+          $ref: "#/components/responses/Unauthorized"
+        '403':
+          $ref: "#/components/responses/CallApiDisabled"
+        '404':
+          $ref: "#/components/responses/CallNotFound"
+
+  /api/v2/platform/sbc/v1/calls/{call_id}/record/resume:
+    post:
+      operationId: "resumeRecording"
+      summary: "Resume Recording"
+      tags:
+        - "Calls"
+      security:
+        - TokenAuth: []
+      parameters:
+        - $ref: "#/components/parameters/OrgHandle"
+        - name: "call_id"
+          in: "path"
+          required: true
+          description: "call_id returned when the call was created."
+          schema:
+            type: "string"
+            example: "11111111-2222-4333-8444-555555555555"
+      responses:
+        '204':
+          description: "Recording again (no body)"
+        '401':
+          $ref: "#/components/responses/Unauthorized"
+        '403':
+          $ref: "#/components/responses/CallApiDisabled"
+        '404':
+          $ref: "#/components/responses/CallNotFound"
+
+  /api/v2/platform/sbc/v1/calls/{call_id}/recording:
+    get:
+      operationId: "getRecording"
+      summary: "Get a Recording"
+      tags:
+        - "Calls"
+      security:
+        - TokenAuth: []
+      parameters:
+        - $ref: "#/components/parameters/OrgHandle"
+        - name: "call_id"
+          in: "path"
+          required: true
+          description: "call_id returned when the call was created."
+          schema:
+            type: "string"
+            example: "11111111-2222-4333-8444-555555555555"
+      responses:
+        '200':
+          description: "The recording's details"
+          content:
+            application/json:
+              example:
+                call_id: "11111111-2222-4333-8444-555555555555"
+                org_id: "org_1"
+                available: true
+                url: "https://unpod.dev/api/v2/platform/sbc/v1/calls/11111111-2222-4333-8444-555555555555/recording?format=wav"
+                duration_secs: 64
+                format: "wav"
+                channels: 2
+        '401':
+          $ref: "#/components/responses/Unauthorized"
+        '403':
+          $ref: "#/components/responses/CallApiDisabled"
+        '404':
+          $ref: "#/components/responses/CallNotFound"
+
+  /api/v2/platform/sbc/v1/calls/{call_id}/stream:
+    post:
+      operationId: "startStream"
+      summary: "Start a Stream"
+      tags:
+        - "Calls"
+      security:
+        - TokenAuth: []
+      parameters:
+        - $ref: "#/components/parameters/OrgHandle"
+        - name: "call_id"
+          in: "path"
+          required: true
+          description: "call_id returned when the call was created."
+          schema:
+            type: "string"
+            example: "11111111-2222-4333-8444-555555555555"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              required:
+                - "service_url"
+              properties:
+                service_url:
+                  type: "string"
+                  description: "Your public wss:// URL."
+                  example: "wss://bot.example.com/ws"
+                bidirectional:
+                  type: "boolean"
+                  description: "Let your server play audio back."
+                  default: false
+                audio_track:
+                  type: "string"
+                  description: "What you hear: inbound (the person), outbound (what they hear) or both. Must be inbound when bidirectional."
+                  enum:
+                    - "inbound"
+                    - "outbound"
+                    - "both"
+                  default: "inbound"
+                content_type:
+                  type: "string"
+                  description: "Audio format."
+                  enum:
+                    - "audio/x-mulaw;rate=8000"
+                    - "audio/x-alaw;rate=8000"
+                    - "audio/x-l16;rate=8000"
+                    - "audio/x-l16;rate=16000"
+                    - "audio/x-l16;rate=24000"
+                  default: "audio/x-l16;rate=8000"
+                stream_timeout:
+                  type: "integer"
+                  description: "Stop after this many seconds."
+                  minimum: 1
+                  default: 86400
+                extra_headers:
+                  type: "string"
+                  description: "key=value,key2=value2, sent to your server."
+                status_callback_url:
+                  type: "string"
+                  description: "URL that gets the stream events."
+                status_callback_method:
+                  type: "string"
+                  description: "Method for the stream events."
+                  enum:
+                    - "POST"
+                    - "GET"
+                  default: "POST"
+            example:
+              service_url: "wss://bot.example.com/ws"
+              content_type: "audio/x-mulaw;rate=8000"
+      responses:
+        '202':
+          description: "Stream starting"
+          content:
+            application/json:
+              example:
+                stream_id: "stream-1"
+                message: "audio streaming started"
+        '400':
+          description: "A field is missing or invalid"
+          content:
+            application/json:
+              example:
+                code: "bad_request"
+                error: "The message names the field"
+        '401':
+          $ref: "#/components/responses/Unauthorized"
+        '403':
+          $ref: "#/components/responses/CallApiDisabled"
+        '404':
+          $ref: "#/components/responses/CallNotFound"
+    get:
+      operationId: "listStreams"
+      summary: "List Streams"
+      tags:
+        - "Calls"
+      security:
+        - TokenAuth: []
+      parameters:
+        - $ref: "#/components/parameters/OrgHandle"
+        - name: "call_id"
+          in: "path"
+          required: true
+          description: "call_id returned when the call was created."
+          schema:
+            type: "string"
+            example: "11111111-2222-4333-8444-555555555555"
+      responses:
+        '200':
+          description: "Streams of this call"
+          content:
+            application/json:
+              example:
+                streams:
+                  - stream_id: "stream-1"
+                    call_uuid: "11111111-2222-4333-8444-555555555555-callee"
+                    service_url: "wss://bot.example.com/ws"
+                    status: "in-progress"
+                    bidirectional: false
+                    audio_track: "inbound"
+                    content_type: "audio/x-mulaw;rate=8000"
+                    start_time: "2026-12-29T09:10:05Z"
+                    end_time: null
+                    duration: 12
+                    status_reason: null
+        '401':
+          $ref: "#/components/responses/Unauthorized"
+        '403':
+          $ref: "#/components/responses/CallApiDisabled"
+        '404':
+          $ref: "#/components/responses/CallNotFound"
+    delete:
+      operationId: "stopStreams"
+      summary: "Stop the Active Stream"
+      tags:
+        - "Calls"
+      security:
+        - TokenAuth: []
+      parameters:
+        - $ref: "#/components/parameters/OrgHandle"
+        - name: "call_id"
+          in: "path"
+          required: true
+          description: "call_id returned when the call was created."
+          schema:
+            type: "string"
+            example: "11111111-2222-4333-8444-555555555555"
+      responses:
+        '204':
+          description: "Stopped (no body)"
+        '401':
+          $ref: "#/components/responses/Unauthorized"
+        '403':
+          $ref: "#/components/responses/CallApiDisabled"
+        '404':
+          $ref: "#/components/responses/CallNotFound"
+
+  /api/v2/platform/sbc/v1/calls/{call_id}/stream/{stream_id}:
+    get:
+      operationId: "getStream"
+      summary: "Get a Stream"
+      tags:
+        - "Calls"
+      security:
+        - TokenAuth: []
+      parameters:
+        - $ref: "#/components/parameters/OrgHandle"
+        - name: "call_id"
+          in: "path"
+          required: true
+          description: "call_id returned when the call was created."
+          schema:
+            type: "string"
+            example: "11111111-2222-4333-8444-555555555555"
+        - name: "stream_id"
+          in: "path"
+          required: true
+          description: "stream_id returned when the stream started."
+          schema:
+            type: "string"
+            example: "stream-1"
+      responses:
+        '200':
+          description: "The stream"
+          content:
+            application/json:
+              example:
+                stream_id: "stream-1"
+                call_uuid: "11111111-2222-4333-8444-555555555555-callee"
+                service_url: "wss://bot.example.com/ws"
+                status: "in-progress"
+                bidirectional: false
+                audio_track: "inbound"
+                content_type: "audio/x-mulaw;rate=8000"
+                start_time: "2026-12-29T09:10:05Z"
+                end_time: null
+                duration: 12
+                status_reason: null
+        '401':
+          $ref: "#/components/responses/Unauthorized"
+        '403':
+          $ref: "#/components/responses/CallApiDisabled"
+        '404':
+          $ref: "#/components/responses/CallNotFound"
+    delete:
+      operationId: "stopStream"
+      summary: "Stop a Stream"
+      tags:
+        - "Calls"
+      security:
+        - TokenAuth: []
+      parameters:
+        - $ref: "#/components/parameters/OrgHandle"
+        - name: "call_id"
+          in: "path"
+          required: true
+          description: "call_id returned when the call was created."
+          schema:
+            type: "string"
+            example: "11111111-2222-4333-8444-555555555555"
+        - name: "stream_id"
+          in: "path"
+          required: true
+          description: "stream_id returned when the stream started."
+          schema:
+            type: "string"
+            example: "stream-1"
+      responses:
+        '204':
+          description: "Stopped (no body)"
+        '401':
+          $ref: "#/components/responses/Unauthorized"
+        '403':
+          $ref: "#/components/responses/CallApiDisabled"
+        '404':
+          $ref: "#/components/responses/CallNotFound"
+
+  /api/v2/platform/sbc/v1/dids/{number}/inbound:
+    get:
+      operationId: "getInboundConfig"
+      summary: "Get Incoming Call Settings"
+      tags:
+        - "Numbers"
+      security:
+        - TokenAuth: []
+      parameters:
+        - $ref: "#/components/parameters/OrgHandle"
+        - name: "number"
+          in: "path"
+          required: true
+          description: "Your org's number (E.164)."
+          schema:
+            type: "string"
+            example: "+919000000001"
+      responses:
+        '200':
+          description: "The settings in effect"
+          content:
+            application/json:
+              example:
+                answer_url: "https://your-app.com/incoming"
+                answer_method: "POST"
+                status_callback_url: "https://your-app.com/incoming"
+        '401':
+          $ref: "#/components/responses/Unauthorized"
+        '403':
+          $ref: "#/components/responses/CallApiDisabled"
+        '404':
+          $ref: "#/components/responses/CallNotFound"
+    put:
+      operationId: "setInboundConfig"
+      summary: "Set Incoming Call Settings"
+      tags:
+        - "Numbers"
+      security:
+        - TokenAuth: []
+      parameters:
+        - $ref: "#/components/parameters/OrgHandle"
+        - name: "number"
+          in: "path"
+          required: true
+          description: "Your org's number (E.164)."
+          schema:
+            type: "string"
+            example: "+919000000001"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                answer_url:
+                  type: "string"
+                  description: "https URL Unpod asks what to do with each call."
+                  example: "https://your-app.com/incoming"
+                answer_method:
+                  type: "string"
+                  description: "Method for answer_url."
+                  enum:
+                    - "POST"
+                    - "GET"
+                  default: "POST"
+                answer_timeout_ms:
+                  type: "integer"
+                  description: "How long to wait for your reply."
+                  minimum: 500
+                  maximum: 10000
+                  default: 3000
+                answer_fallback:
+                  type: "string"
+                  description: "What to do when your app does not answer."
+                  enum:
+                    - "static_routing"
+                    - "reject_503"
+                  default: "static_routing"
+                status_callback_url:
+                  type: "string"
+                  description: "https URL that gets the call events."
+                status_callback_format:
+                  type: "string"
+                  description: "Body format of the events."
+                  enum:
+                    - "form"
+                    - "json"
+                  default: "form"
+                recording_callback_url:
+                  type: "string"
+                  description: "https URL that gets the recording event."
+                tts_voice:
+                  type: "string"
+                  description: "Default voice for Speak Text on this number."
+                tts_language:
+                  type: "string"
+                  description: "Default language for Speak Text on this number."
+            example:
+              answer_url: "https://your-app.com/incoming"
+              status_callback_url: "https://your-app.com/incoming"
+      responses:
+        '200':
+          description: "The saved settings"
+          content:
+            application/json:
+              example:
+                answer_url: "https://your-app.com/incoming"
+                answer_method: "POST"
+                status_callback_url: "https://your-app.com/incoming"
+        '400':
+          description: "A field is missing or invalid"
+          content:
+            application/json:
+              example:
+                code: "bad_request"
+                error: "The message names the field"
+        '401':
+          $ref: "#/components/responses/Unauthorized"
+        '403':
+          $ref: "#/components/responses/CallApiDisabled"
+        '404':
+          $ref: "#/components/responses/CallNotFound"
 
   # ─── Trunks ───────────────────────────────────────────────────
   /api/v2/platform/telephony/trunks/:
@@ -2448,6 +3961,18 @@ components:
           example:
             status_code: 401
             message: "Authentication credentials were not provided."
+    CallApiDisabled:
+      description: The Call API isn't enabled for your org
+      content:
+        application/json:
+          example:
+            detail: "call_api_disabled"
+    CallNotFound:
+      description: Not found in your org, or the call has ended
+      content:
+        application/json:
+          example:
+            detail: "not_found"
     NotOrgMember:
       description: Forbidden - you are not a member of the Org-Handle organization
       content:

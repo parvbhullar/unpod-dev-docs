@@ -1,0 +1,17 @@
+---
+title: 'Hold'
+icon: 'pause'
+description: 'Put the customer on hold with music'
+openapi: 'POST /api/v2/platform/sbc/v1/calls/{call_id}/hold'
+---
+
+Works on a live call. Start one with [Create a Call](/telephony/calls/create-call) or [Connect Two Numbers](/telephony/calls/connect), then paste its `call_id`.
+
+The customer hears music and nobody hears the customer. On a call you created, that is the person you called; on an incoming call, the caller. `409` means they haven't answered yet.
+
+<Note>
+**Your org needs the Call API enabled.** Until then this returns `403 call_api_disabled`. See
+[how to use the playground](/telephony/playground).
+</Note>
+
+Full guide: [Hold and mute](/telephony/apis/call-control#hold-and-mute).

@@ -1,0 +1,15 @@
+---
+title: 'Stop Audio'
+icon: 'volume-x'
+description: 'Stop speech or a sound file'
+openapi: 'DELETE /api/v2/platform/sbc/v1/calls/{call_id}/play'
+---
+
+Send no `play_id` or `leg_id` to stop all audio on the call. Answers `202` even when nothing was playing.
+
+<Note>
+**Your org needs the Call API enabled.** Until then this returns `403 call_api_disabled`. See
+[how to use the playground](/telephony/playground).
+</Note>
+
+Full guide: [Play audio and speak](/telephony/apis/call-control#play-audio-and-speak).

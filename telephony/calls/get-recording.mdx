@@ -1,0 +1,17 @@
+---
+title: 'Get a Recording'
+icon: 'headphones'
+description: "Find a finished call's recording"
+openapi: 'GET /api/v2/platform/sbc/v1/calls/{call_id}/recording'
+---
+
+Use it after the call has ended. `409` means the call is still going; `404` right after it ends means the file isn't saved yet, so try again in a few seconds.
+
+To download the audio, open `url` with the same `Authorization` and `Org-Handle` headers. When a call has two people, each has their own recording: use the second person's `leg_id` as the `call_id`.
+
+<Note>
+**Your org needs the Call API enabled.** Until then this returns `403 call_api_disabled`. See
+[how to use the playground](/telephony/playground).
+</Note>
+
+Full guide: [Recording](/telephony/apis/recording).

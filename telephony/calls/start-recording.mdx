@@ -1,0 +1,17 @@
+---
+title: 'Start Recording'
+icon: 'circle-dot'
+description: 'Record from this point on'
+openapi: 'POST /api/v2/platform/sbc/v1/calls/{call_id}/record'
+---
+
+Works on a live call. Start one with [Create a Call](/telephony/calls/create-call) or [Connect Two Numbers](/telephony/calls/connect), then paste its `call_id`.
+
+To record a call from its start, set `record` to `true` when you create it instead: a recording started here isn't returned by [Get a Recording](/telephony/calls/get-recording) when the call wasn't being recorded already. Tell people before you record them.
+
+<Note>
+**Your org needs the Call API enabled.** Until then this returns `403 call_api_disabled`. See
+[how to use the playground](/telephony/playground).
+</Note>
+
+Full guide: [Recording](/telephony/apis/recording#record-part-of-a-call).
