@@ -188,7 +188,8 @@ for leg in call.legs:
 ### With webhooks
 
 Set `status_callback_url` to get `Initiated`, `Ringing`, `Answered` and `Hangup` for each
-person. `ev.call_id` is the same on all of them; `ev.role` says who it is about:
+person. `Ringing` isn't always sent, so don't wait for it. `ev.call_id` is the same on all of
+them; `ev.role` says who it is about:
 
 | Event | `ev.role` | Meaning |
 | --- | --- | --- |
