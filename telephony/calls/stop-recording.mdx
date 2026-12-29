@@ -1,0 +1,15 @@
+---
+title: 'Stop Recording'
+icon: 'circle-stop'
+description: 'Stop for good; the call goes on'
+openapi: 'DELETE /api/v2/platform/sbc/v1/calls/{call_id}/record'
+---
+
+It can't be started again on the same call. To stop for a moment, [pause](/telephony/calls/pause-recording) instead. `409` means the call isn't being recorded.
+
+<Note>
+**Your org needs the Call API enabled.** Until then this returns `403 call_api_disabled`. See
+[how to use the playground](/telephony/playground).
+</Note>
+
+Full guide: [Recording](/telephony/apis/recording#record-part-of-a-call).

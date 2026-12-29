@@ -284,7 +284,7 @@ The `add_participant` options most people need:
 | --- | --- |
 | `role` | Free-text label for the leg, e.g. `agent` or `customer`. Returned on its events as `ev.role` |
 | `dial_music` | `"real"` (default ringback), `"none"` for silence, or a public https MP3 or WAV URL to play while the leg rings. See [ringing sound](#play-a-ringing-sound-while-the-second-person-rings) |
-| `ring_timeout` | Seconds to ring before giving up, 1-120 (default 30) |
+| `ring_timeout` | Seconds to ring before giving up, 1-120 (default 45) |
 | `answer_url` | Run XML on this leg when it connects, instead of bridging it. See [Answer URL & XML](/telephony/apis/answer-url) |
 | `status_callback_url` | Public https URL for this leg's events |
 | `record` | `True` records this leg's session. See [Recording](/telephony/apis/recording) |

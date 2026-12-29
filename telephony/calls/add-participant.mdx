@@ -1,0 +1,21 @@
+---
+title: 'Add a Person'
+icon: 'user-plus'
+description: 'Call someone and add them to a live call'
+openapi: 'POST /api/v2/platform/sbc/v1/calls/{call_id}/participants'
+---
+
+Works on a live call. Start one with [Create a Call](/telephony/calls/create-call) or [Connect Two Numbers](/telephony/calls/connect), then paste its `call_id`.
+
+The two are connected when the new person answers. Copy the `leg_id` to remove them later. A call holds two people; a third answers `409`.
+
+<Warning>
+**Send** places a real call, billed to your org.
+</Warning>
+
+<Note>
+**Your org needs the Call API enabled.** Until then this returns `403 call_api_disabled`. See
+[how to use the playground](/telephony/playground).
+</Note>
+
+Full guide: [Multiple Participants](/telephony/apis/multiple-participants).

@@ -1,0 +1,19 @@
+---
+title: 'List Live Calls'
+icon: 'list'
+description: "See your org's calls in progress"
+openapi: 'GET /api/v2/platform/sbc/v1/calls'
+---
+
+Only calls in progress. Finished calls are in [Call Logs](/telephony/calls/call-logs).
+
+Don't rely on `direction` here: a call you created can read `inbound`.
+
+A page can hold fewer calls than `page_size`, even none, while later pages hold more. To find every live call, read pages until one comes back empty.
+
+<Note>
+**Your org needs the Call API enabled.** Until then this returns `403 call_api_disabled`. See
+[how to use the playground](/telephony/playground).
+</Note>
+
+Full guide: [Call Control](/telephony/apis/call-control#inspect-and-end-calls).

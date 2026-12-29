@@ -1,0 +1,19 @@
+---
+title: 'Speak Text'
+icon: 'message-square'
+description: 'Say a message on the call'
+openapi: 'POST /api/v2/platform/sbc/v1/calls/{call_id}/speak'
+---
+
+Works on a live call. Start one with [Create a Call](/telephony/calls/create-call) or [Connect Two Numbers](/telephony/calls/connect), then paste its `call_id`.
+
+Reads text aloud in 11 Indian languages. Audio stops by itself at the end, or with [Stop Audio](/telephony/calls/stop-audio).
+
+`503 tts_unavailable` means the speech couldn't be made; the call carries on. `429 rate_limited` means too many at once.
+
+<Note>
+**Your org needs the Call API enabled.** Until then this returns `403 call_api_disabled`. See
+[how to use the playground](/telephony/playground).
+</Note>
+
+Full guide: [Play audio and speak](/telephony/apis/call-control#play-audio-and-speak).

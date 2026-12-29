@@ -1,0 +1,15 @@
+---
+title: 'List Streams'
+icon: 'list'
+description: 'See every stream a call has had'
+openapi: 'GET /api/v2/platform/sbc/v1/calls/{call_id}/stream'
+---
+
+Running and finished streams of a live call.
+
+<Note>
+**Your org needs the Call API enabled.** Until then this returns `403 call_api_disabled`. See
+[how to use the playground](/telephony/playground).
+</Note>
+
+Full guide: [Stream Reference](/telephony/apis/stream-reference#rest-stream-api).

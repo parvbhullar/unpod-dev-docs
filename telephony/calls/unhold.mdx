@@ -1,0 +1,15 @@
+---
+title: 'Take Off Hold'
+icon: 'play'
+description: 'Bring the customer back'
+openapi: 'POST /api/v2/platform/sbc/v1/calls/{call_id}/unhold'
+---
+
+Ends a [hold](/telephony/calls/hold). Everyone hears each other again.
+
+<Note>
+**Your org needs the Call API enabled.** Until then this returns `403 call_api_disabled`. See
+[how to use the playground](/telephony/playground).
+</Note>
+
+Full guide: [Hold and mute](/telephony/apis/call-control#hold-and-mute).

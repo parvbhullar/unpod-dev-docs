@@ -1,0 +1,17 @@
+---
+title: 'Mute'
+icon: 'mic-off'
+description: "Stop one side's voice from being heard"
+openapi: 'POST /api/v2/platform/sbc/v1/calls/{call_id}/mute'
+---
+
+Works on a live call. Start one with [Create a Call](/telephony/calls/create-call) or [Connect Two Numbers](/telephony/calls/connect), then paste its `call_id`.
+
+The muted person still hears everyone. The call must be answered, otherwise `409`.
+
+<Note>
+**Your org needs the Call API enabled.** Until then this returns `403 call_api_disabled`. See
+[how to use the playground](/telephony/playground).
+</Note>
+
+Full guide: [Hold and mute](/telephony/apis/call-control#hold-and-mute).

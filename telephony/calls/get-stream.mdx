@@ -1,0 +1,15 @@
+---
+title: 'Get a Stream'
+icon: 'activity'
+description: 'Check one stream'
+openapi: 'GET /api/v2/platform/sbc/v1/calls/{call_id}/stream/{stream_id}'
+---
+
+`status` is `in-progress`, `stopped` or `failed`; `status_reason` says why it ended.
+
+<Note>
+**Your org needs the Call API enabled.** Until then this returns `403 call_api_disabled`. See
+[how to use the playground](/telephony/playground).
+</Note>
+
+Full guide: [Stream Reference](/telephony/apis/stream-reference#rest-stream-api).

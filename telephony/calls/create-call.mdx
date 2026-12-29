@@ -1,0 +1,21 @@
+---
+title: 'Create a Call'
+icon: 'phone-outgoing'
+description: 'Call one person from your Unpod number'
+openapi: 'POST /api/v2/platform/sbc/v1/calls'
+---
+
+Rings `to`. The call stays up once answered, so you can speak to the person, add someone or record.
+
+To ring two people and connect them, use [Connect Two Numbers](/telephony/calls/connect) instead.
+
+<Warning>
+**Send** places a real call, billed to your org.
+</Warning>
+
+<Note>
+**Your org needs the Call API enabled.** Until then this returns `403 call_api_disabled`. See
+[how to use the playground](/telephony/playground).
+</Note>
+
+Full guide: [Quick Start](/telephony/apis/quickstart).

@@ -1,0 +1,19 @@
+---
+title: 'Set Incoming Call Settings'
+icon: 'phone-incoming'
+description: 'Send calls to your number to your app'
+openapi: 'PUT /api/v2/platform/sbc/v1/dids/{number}/inbound'
+---
+
+Attach the number as `human_call` first ([Attach Numbers](/telephony/numbers/attach-numbers)).
+
+<Warning>
+This changes live behaviour, and it **replaces** all of the number's settings. Run [Get Incoming Call Settings](/telephony/numbers/get-inbound) first and keep a copy.
+</Warning>
+
+<Note>
+**Your org needs the Call API enabled.** Until then this returns `403 call_api_disabled`. See
+[how to use the playground](/telephony/playground).
+</Note>
+
+Full guide: [Incoming Calls](/telephony/apis/incoming-calls).

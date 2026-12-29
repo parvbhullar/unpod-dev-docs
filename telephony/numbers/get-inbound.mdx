@@ -1,0 +1,15 @@
+---
+title: 'Get Incoming Call Settings'
+icon: 'phone-incoming'
+description: 'See what happens when someone calls your number'
+openapi: 'GET /api/v2/platform/sbc/v1/dids/{number}/inbound'
+---
+
+An empty reply means nothing is set for this number.
+
+<Note>
+**Your org needs the Call API enabled.** Until then this returns `403 call_api_disabled`. See
+[how to use the playground](/telephony/playground).
+</Note>
+
+Full guide: [Incoming Calls](/telephony/apis/incoming-calls).
